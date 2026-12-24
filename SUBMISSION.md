@@ -4,7 +4,7 @@
 Hedge Your Bets
 
 ## Short description
-Some microbes keep a few cells permanently in a slow, drug-surviving state. It looks wasteful. This simulation shows when that gamble beats growing flat out, and when it beats sensing the environment instead.
+A cell that cannot predict the future can still prepare for it. Simulate bacteria facing a drug at random, and see when it pays to gamble, when to sense, and why a few mistakes can help.
 
 ## Links
 - Project link: [[DEMO]]
@@ -13,25 +13,33 @@ Some microbes keep a few cells permanently in a slow, drug-surviving state. It l
 
 ## Project description
 
-**Inspiration.** A bacterial population treated with antibiotics can be almost wiped out and still come back, because a small fraction of cells were in a dormant, drug-tolerant state before the drug arrived (Balaban et al. 2004). Those cells pay for it: they barely grow. Why would evolution keep them? The answer is that a population's long-run success is the average of the *logarithm* of its growth, so the rare disaster matters more than the typical good day.
+**Inspiration.** When an antibiotic hits a bacterial population, a few slow-growing persister cells can survive it, even though they are not resistant mutants [1]. Keeping them costs growth. When is that worth it?
 
-**Scientific background.** In a fluctuating environment, a population that spreads itself across phenotypes can out-grow one that commits, even though the hedging cells are never the fastest at any moment (Kussell & Leibler 2005; Thattai & van Oudenaarden 2004). The theory also predicts that the best random switching rate should track the rate at which the environment itself changes. Measured switching has been seen in *E. coli* (Balaban et al. 2004) and engineered yeast (Acar et al. 2008).
+**Scientific background.** A mixed population can outgrow a uniform one when the environment keeps changing [3], and yeast experiments found that fast switchers win when it changes fast and slow switchers win when it changes rarely [4]. Kussell and Leibler [2] already showed that random switching can beat sensing when the environment changes rarely, and that the best switching rates then mimic the environment. We rebuild both results so anyone can try them, and add one question: does it matter whether cells make their mistakes separately or together?
 
-**Methodology.** We simulate a population of two phenotypes, Normal and Persister, through an environment that flips at random between good times and a drug. Within each environment the population follows a linear system that we solve exactly with a matrix exponential, so there is no time-step error; the simulation steps from one environment change to the next. Every strategy is scored in one unit, long-run doublings per day. The page finds the best switching rate by search, and compares it against committing and against a sensor with an adjustable delay, error rate and running cost.
+**Method.** The model follows Normal and Persister cells through an environment that flips at random between good times and a drug. Each stretch has an exact solution, so there is no time-step error. Every strategy is scored in long-run doublings per day. We set pass marks before writing code. In 30 random settings the simulation matched a separately computed theoretical value almost exactly.
 
-We set pass marks before writing the model, including that the simulation must agree with an independent calculation. It agrees with an exact eigenvalue and a plain Euler integration to four decimal places. We then repeated the whole comparison over 200 random parameter sets, with the ranges and questions fixed before the run.
+**Findings.** We scored every strategy on 200 random sets of growth rates and environment timings.
 
-**Findings.**
+| Comparison | Share of sets | Verdict |
+|---|---|---|
+| Gambling beats never persisting | 94% | holds |
+| A good sensor beats gambling, each cell makes its own mistakes | 98% | holds |
+| A good sensor beats gambling, all cells make the same mistake together | 79.5% | uncertain |
+| Gambling beats a poor sensor, separate or shared mistakes | 100% | holds |
+| The best switching rate is within three times, either way, of how often good times end | 62.5% | uncertain |
 
-@@FINDINGS@@
+- **Mistakes can protect a population, if cells make them separately.** A few cells that misread good times as danger become persisters, so a slightly faulty sensor hedges by accident. When every cell errs together, that protection is gone, and the same sensor is no longer a safe bet.
+- **Gambling usually beats never persisting,** by a median of 12.5 doublings a day against 6.3.
+- **A slow, unreliable, costly sensor lost every time.** Random switching did better with no information at all.
 
-**Honesty about limits.** The default numbers are illustrative, not measured. There are only two phenotypes, no evolution of the switching rate, no crowding and no resistance. This is a model of an idea, not of a treatment.
+**Limits.** The default rates are illustrative, not measured. Nothing evolves, the population is endless, and this is not advice about antibiotics. We reran the study after seeing that our first version assumed all cells err together. Both sets of results are in the repository.
 
 ## Project materials
-- The interactive simulation: [[DEMO]]
-- Code, tests and saved results: [[REPO]]
-- Study rules and ranges, fixed before the run: `docs/STUDY.md`
-- Screenshots: `docs/top.jpg`, `docs/rate.jpg`, `docs/sense.jpg`, `docs/mobile.jpg`
+- Interactive simulation: [[DEMO]]
+- Code, tests and results: [[REPO]]
+- Study rules and history: docs/STUDY.md
+- Screenshots: docs/top.jpg, docs/sense.jpg, docs/study.jpg, docs/mobile.jpg
 
 ## Sources
 1. Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S (2004). Bacterial persistence as a phenotypic switch. Science 305:1622-1625. doi:10.1126/science.1099390
@@ -40,13 +48,13 @@ We set pass marks before writing the model, including that the simulation must a
 4. Acar M, Mettetal JT, van Oudenaarden A (2008). Stochastic switching as a survival strategy in fluctuating environments. Nature Genetics 40:471-475. doi:10.1038/ng.110
 
 ## AI disclosure
-Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. Claude chose the idea, wrote the model, the tests, the study and the prose; Codex built the page from Claude's specification. The page itself contains no AI. Work began on 25 December 2026. Full detail in DISCLOSURES.md.
+Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. The page itself uses no AI. Everything was made for this event, starting on 25 December 2026. See DISCLOSURES.md.
 
 ## Video script (about 90 seconds)
-1. **0:00** On the page at the default settings. "This is a population of microbes. The green band is good times; the dark marks are a drug arriving, at random."
-2. **0:15** Point at the deep notches in the population curve. "Every time the drug hits, almost everyone dies. The population survives on the few cells that were already dormant."
-3. **0:30** Drag the switching rate to zero. "No gamblers: the population crashes." Drag it high. "Everyone hiding: it never grows."
-4. **0:45** Scroll to the best rate. "In between there is a peak, and it sits close to how often the environment changes, which is what the theory predicts."
-5. **1:00** Scroll to the sensor. Set delay to 0.5 h. "A quick, cheap sensor beats blind gambling." Drag delay to 4 h. "A slow one loses to it."
-6. **1:15** Scroll to the uncertainty section. "@@SAY@@"
-7. **1:30** "The numbers here are illustrative, not measured. What is real is the shape of the trade-off."
+1. **0:00** Open the page. Say: "These bacteria grow fast in good times. The dark bars are a drug, arriving at random."
+2. **0:12** Point at a notch in the green area. Say: "Each time, most normal cells die. The striped cells are persisters. They barely grow, but they survive."
+3. **0:25** Scroll to the curve. Say: "How often should a cell switch, if it can't see what's coming? Too rarely and few are ready. Too often and growth is wasted. The best rate is in between."
+4. **0:42** Scroll to "Sense it instead?" Say: "Or cells could detect the drug. This sensor is wrong 5% of the time, and it still wins."
+5. **0:54** Tick "All cells make the same mistake together" and read out the sensor's new score. Say: "Same sensor, same error rate, but now it scores lower. When cells err separately, a few are always prepared by accident."
+6. **1:10** Scroll to "How sure is this?" Say: "Across 200 random settings, the good sensor beat gambling 98% of the time with separate mistakes, and about 80% with shared ones."
+7. **1:24** Say: "It's a simple model, not a real infection. But it shows how being a little wrong can keep a population alive."

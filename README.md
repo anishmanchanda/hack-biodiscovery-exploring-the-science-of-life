@@ -2,68 +2,80 @@
 
 **A cell that cannot predict the future can still prepare for it.**
 
-Some microbes keep a small number of cells in a slow-growing, drug-surviving state at all times. It looks wasteful: those cells barely grow. This page shows when it pays, by simulating a population through an environment that flips at random between good times and a drug, and pricing every strategy in the same unit, **doublings per day**.
+When an antibiotic hits a bacterial population, a few slow-growing cells called persisters can survive it (Balaban et al. 2004). Keeping them around costs growth. This page simulates a population in an environment that flips at random between good times and a drug, and asks when that cost is worth paying. Every strategy gets the same score: long-run doublings per day.
 
-![The page, showing a population surviving repeated drug treatments](docs/top.jpg)
+![The page: a population surviving repeated drug treatments](docs/top.jpg)
 
 Demo: [[DEMO]] · Video: [[VIDEO]]
 
 ## Run it
 
-Python 3 serves the page; Node 18 or newer runs the tests. Nothing to install.
+You need Python 3 to serve the page, and Node 18 or newer for the tests. There is nothing to install.
 
 ```bash
 PORT=8000 sh run.sh   # then open http://127.0.0.1:8000
 sh test.sh
 ```
 
-## The question
+## The strategies
 
-Three ways to live in an unpredictable world:
+- **Never persist.** Every cell stays Normal, grows fast, and dies under the drug.
+- **Gamble.** Cells switch at random between Normal and Persister, with no information.
+- **Sense.** Cells read the environment and switch on purpose. They pay with a delay, mistakes and a running cost.
 
-- **Commit.** Every cell grows as fast as it can, and the drug kills nearly all of them.
-- **Hedge.** Cells flip to a persister state at random, with no information at all. Some are always ready.
-- **Sense.** Read the environment and switch deliberately, paying for the sensor in delay, mistakes and running cost.
+## What is new here
 
-The page lets you set the environment and the growth rates, finds the switching rate that wins, and compares all three.
+Kussell & Leibler (2005) already showed that random switching can beat sensing when the environment changes rarely, and that the best switching rates then mimic the environment. We rebuild both results so anyone can try them, and add one question: does it matter whether cells make their mistakes separately or together?
 
 ## What we found
 
-@@FINDINGS@@
+We scored every strategy on 200 random sets of growth rates and environment timings.
 
-Full numbers: [`results/study.json`](results/study.json). Rules and ranges, fixed before the run: [`docs/STUDY.md`](docs/STUDY.md).
+| Comparison | Share of sets | Verdict |
+|---|---|---|
+| Gambling beats never persisting | 94% | holds |
+| A good sensor beats gambling, each cell makes its own mistakes | 98% | holds |
+| A good sensor beats gambling, all cells make the same mistake together | 79.5% | uncertain |
+| Gambling beats a poor sensor, separate or shared mistakes | 100% | holds |
+| The best switching rate is within three times, either way, of how often good times end | 62.5% | uncertain |
+
+- **Mistakes can protect a population, if cells make them separately.** A few cells that misread good times as danger become persisters, so a slightly faulty sensor hedges by accident. When every cell errs together, that protection is gone, and the same sensor is no longer a safe bet.
+- **Gambling usually beats never persisting,** by a median of 12.5 doublings a day against 6.3.
+- **A slow, unreliable, costly sensor lost every time.** Random switching did better with no information at all.
+
+A comparison "holds" at 90% of sets or more. These are results about a simple model, not measurements of real bacteria. The rules, ranges and history are in [docs/STUDY.md](docs/STUDY.md), and every number is in [results/study.json](results/study.json).
 
 ## How it is calculated
 
-The population is two numbers, Normal and Persister, changing by growth and by switching. Within one environment that is a linear system, solved exactly with a matrix exponential, so the simulation steps from one environment change to the next with no time-step error. The score is the long-run average of the log of population size, which is what selection acts on in a fluctuating environment (Kussell & Leibler 2005).
+`src/model.js` tracks the share of Normal and Persister cells. Within one environment, growth and switching form a pair of linear equations with an exact solution, so there is no time-step error. The score is the long-run average of the logarithm of growth.
 
 ## Checks
 
-Pass marks were written in the project plan before any code.
+We set four pass marks before writing any code. `node bench/check.mjs` and `node bench/study.mjs` reproduce them in about a second each.
 
 | Pass mark | Result |
 |---|---|
-| The simulation matches an independent calculation | Pass. An exact eigenvalue for a repeating environment, and a plain Euler integration with tiny steps, agree with the simulation to four decimal places |
-| The best switching rate is close to the environment's own rate | @@TWO@@ |
-| A good sensor beats hedging, and a poor one does not | Pass. Both directions appear, on the page and across the study |
-| At least one ranking holds in 90% of parameter sets | @@FOUR@@ |
+| Growth within 2% of the theoretical rate in at least 20 random settings | Pass. In 30 repeating environments, the largest gap from a separately computed eigenvalue was 3e-09 doublings a day |
+| For two mirror-image environments, the best switching rate is close to the environment's own rate | Pass for slow changes, looser for fast ones. The ratio is 0.40 at 4 hours, 0.58 at 10 hours, 0.84 at 50 hours, 0.94 at 200 hours per environment |
+| A good sensor beats gambling and a poor one does not | Pass |
+| At least one ranking holds in 90% of random sets | Pass. Three do, as shown above |
 
-**A bug worth naming.** The first version of the switching matrix subtracted each outflow in the wrong place, so cells were created out of nothing and the population grew faster than its fastest phenotype. It was caught by a check that growth must be impossible above the best single growth rate. The fix is in `build()` in `src/model.js`, and `bench/sweep.mjs` keeps a test that a population with no growth stays exactly the same size.
-
-**Start-up.** A run begins with cells split evenly, which no strategy would really do. The first 900 hours are not scored. Without that, a short run is a few per cent off its true long-run rate.
+**What we got wrong first.** An early version created cells from nothing, and its impossible growth figures gave it away. Our first full study also assumed that all cells misread the environment together. We saw its results, realised the assumption was doing much of the work, and reran the study with both versions. The first results are kept in [results/study-first-run.json](results/study-first-run.json).
 
 ## What it can't tell you
 
-- The defaults are **not** measured switching rates. Real ones have been measured in *E. coli* (Balaban et al. 2004) and yeast (Acar et al. 2008), and vary by strain and conditions.
-- Two phenotypes, not a spectrum. No evolution of the switching rate itself, no resistance, no crowding, no interaction between cells.
-- The environment is memoryless: each stretch lasts an exponentially distributed time. Real treatments are not so tidy.
-- Nothing here is advice about antibiotics.
+- **Real rates.** The defaults are illustrative, not measured.
+- **How resistance evolves.** Persisters are not resistant mutants, and nothing evolves here.
+- **What happens in small or crowded populations.** The model tracks shares of an endless population, so it cannot die out or run out of food.
+- **Anything about treatment.** This is not advice about antibiotics.
+
+In the study, persisters wake 1 to 10 times faster than Normal cells hide, and only that pair of rates is tuned together. Tuning each one separately could make gambling score higher.
 
 ## Sources
 
-- Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S (2004). Bacterial persistence as a phenotypic switch. Science 305:1622. doi:10.1126/science.1099390
-- Kussell E, Leibler S (2005). Phenotypic diversity, population growth, and information in fluctuating environments. Science 309:2075. doi:10.1126/science.1114383
-- Thattai M, van Oudenaarden A (2004). Stochastic gene expression in fluctuating environments. Genetics 167:523. doi:10.1534/genetics.167.1.523
-- Acar M, Mettetal JT, van Oudenaarden A (2008). Stochastic switching as a survival strategy in fluctuating environments. Nature Genetics 40:471. doi:10.1038/ng.110
+1. Balaban et al. (2004). Bacterial persistence as a phenotypic switch. Science 305:1622-1625. doi:10.1126/science.1099390
+2. Kussell & Leibler (2005). Phenotypic diversity, population growth, and information in fluctuating environments. Science 309:2075-2078. doi:10.1126/science.1114383
+3. Thattai & van Oudenaarden (2004). Stochastic gene expression in fluctuating environments. Genetics 167:523-530. doi:10.1534/genetics.167.1.523
+4. Acar, Mettetal & van Oudenaarden (2008). Stochastic switching as a survival strategy in fluctuating environments. Nature Genetics 40:471-475. doi:10.1038/ng.110
 
-Claude and OpenAI Codex wrote the code; see [DISCLOSURES.md](DISCLOSURES.md). MIT licence.
+Claude and OpenAI Codex wrote the code. See [DISCLOSURES.md](DISCLOSURES.md). MIT licence.

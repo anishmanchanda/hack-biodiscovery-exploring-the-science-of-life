@@ -1,124 +1,87 @@
-// Bet-hedging in a changing environment: a population of cells, each in one of a few phenotypes,
-// grows at a rate that depends on the environment. Cells switch phenotype at a constant rate.
-// Everything here is deterministic given the sequence of environments.
+// Bet-hedging in a changing environment. A population of two cell types grows at rates set by the
+// environment, and cells switch type at random. Results are exact for a given sequence of environments.
 
 export const DEFAULTS = {
-  // Growth rate of each phenotype, per hour, in each environment. Rows: environment. Columns: phenotype.
-  // Normal cells grow fast without the drug and die with it; persisters barely grow, but survive.
-  growth: [[0.6, 0.0], [-2.0, -0.02]],
-  names: ['Good times', 'Drug'],
-  cells: ['Normal', 'Persister'],
-  mean: [20, 2],        // average hours each environment lasts
-  switch: [0.02, 0.1],  // per hour, chance a cell leaves phenotype i for the next one
-  sense: null           // or {delay: hours, wrong: 0..1, cost: per-hour growth paid always}
+  // Growth per hour. Rows: good times, drug. Columns: Normal, Persister. Illustrative, not measured.
+  growth: [[0.6, 0], [-2, -0.02]],
+  mean: [20, 2],       // average hours each environment lasts
+  switch: [0.02, 0.1]  // per hour: Normal to Persister, Persister to Normal
 }
 
-const S = o => ({ ...DEFAULTS, ...o })
-
-// dn/dt = (diag(growth) + switching) n, solved exactly for a fixed environment by one matrix exponential.
+// dn/dt = A n. Every cell that leaves one type arrives in the other.
 export function build(o, env) {
-  const p = S(o), k = p.growth[env].length, A = Array.from({ length: k }, () => new Float64Array(k))
-  // Growth on the diagonal first, then switching: every cell that leaves phenotype j must arrive somewhere.
-  for (let i = 0; i < k; i++) A[i][i] = p.growth[env][i] - (p.sense ? p.sense.cost : 0)
-  for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) if (i !== j) {
-    A[i][j] += p.switch[j] / (k - 1)
-    A[j][j] -= p.switch[j] / (k - 1)
-  }
-  return A
+  const [a, b] = o.growth[env], [out, back] = o.switch
+  return [[a - out, back], [out, b - back]]
 }
 
-// exp(A t) v, by scaling and squaring on the vector (enough terms for the sizes we use).
-export function step(A, v, t) {
-  const k = v.length, m = Math.max(1, Math.ceil(t * 40)), h = t / m
-  let x = Float64Array.from(v)
-  for (let s = 0; s < m; s++) {
-    let term = Float64Array.from(x), next = Float64Array.from(x)
-    for (let q = 1; q <= 8; q++) {
-      const y = new Float64Array(k)
-      for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) y[i] += A[i][j] * term[j]
-      for (let i = 0; i < k; i++) { term[i] = y[i] * h / q; next[i] += term[i] }
+// exp(A t) v in closed form, returned as [shares that sum to 1, log of the growth in population].
+export function advance(A, v, t) {
+  const mid = (A[0][0] + A[1][1]) / 2, d = (A[0][0] - A[1][1]) / 2
+  const q = Math.sqrt(d * d + A[0][1] * A[1][0]), fade = Math.exp(-2 * q * t)
+  const c = (1 + fade) / 2, s = q * t < 1e-9 ? t : (1 - fade) / (2 * q)
+  const x = c * v[0] + s * (d * v[0] + A[0][1] * v[1]), y = c * v[1] + s * (A[1][0] * v[0] - d * v[1])
+  return [[x / (x + y), y / (x + y)], (mid + q) * t + Math.log(x + y)]
+}
+
+const perDay = (log, hours) => log / Math.LN2 / hours * 24
+
+// Long-run doublings per day with random switching. Stretches starting before `burn` hours are not scored.
+export function grow(o, seq, burn = 0) {
+  const A = [build(o, 0), build(o, 1)]
+  let v = [.5, .5], time = 0, log = 0, hours = 0
+  for (const [env, t] of seq) {
+    const [next, g] = advance(A[env], v, t)
+    v = next
+    if (time >= burn) { log += g; hours += t }
+    time += t
+  }
+  return perDay(log, hours)
+}
+
+// Sensing. `delay` hours after each change, every cell reads the environment and takes the matching type.
+// Separate mistakes: each cell misreads on its own, so a share `wrong` of cells takes the other type.
+// Shared mistakes: all cells misread together, with chance `wrong`; this is the average over that chance.
+export function sense(o, seq, { delay, wrong, cost, shared = false }, burn = 0) {
+  let p = 1 - wrong, z = wrong, time = 0, log = 0, hours = 0 // shares of cells (or chances that all cells are) Normal, Persister
+  for (const [env, t] of seq) {
+    const [a, b] = o.growth[env], lag = Math.min(delay, t)
+    let g = -cost * t
+    const live = h => {
+      if (h <= 0) return
+      if (shared) { g += (p * a + z * b) * h; return }
+      const top = Math.max(p > 0 ? a : -Infinity, z > 0 ? b : -Infinity)
+      const x = p && p * Math.exp((a - top) * h), y = z && z * Math.exp((b - top) * h)
+      g += top * h + Math.log(x + y); p = x / (x + y); z = y / (x + y)
     }
-    x = next
+    live(lag)
+    if (t > delay) { p = env ? wrong : 1 - wrong; z = 1 - p; live(t - lag) }
+    if (time >= burn) { log += g; hours += t }
+    time += t
   }
-  return x
+  return perDay(log, hours)
 }
 
-// Long-run growth, in doublings per day, by walking through a sequence of environments.
-// The population vector is renormalised every step, and the log of each factor is added up.
-// burn: hours to let the mix settle before the score starts counting. The population starts evenly
-// split, which no strategy would really do, and that start-up is worth a few per cent over a short run.
-export function grow(o, sequence, burn = 0) {
-  const p = S(o), k = p.growth[0].length
-  let v = new Float64Array(k).fill(1 / k), log = 0, hours = 0, counted = 0
-  for (const [env, t] of sequence) {
-    v = step(build(p, env), v, t)
-    let sum = 0
-    for (const x of v) sum += x
-    if (!(sum > 0)) return { perDay: -Infinity, hours: hours + t, dead: true }
-    if (hours >= burn) { log += Math.log(sum); counted += t }
-    for (let i = 0; i < k; i++) v[i] /= sum
-    hours += t
-  }
-  hours = counted || hours
-  return { perDay: log / Math.LN2 / hours * 24, hours, mix: Array.from(v), dead: false }
-}
+export const commit = (o, seq, burn = 0) => sense(o, seq, { delay: Infinity, wrong: 0, cost: 0 }, burn)
 
-// A random sequence of environments: each lasts an exponentially distributed time.
+// Score against switching rate, evenly spaced on a log scale. `back` is how many times faster persisters wake.
+export function curve(o, seq, back, burn = 0, lo = 1e-3, hi = 3, steps = 60) {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const rate = lo * (hi / lo) ** (i / steps)
+    return [rate, grow({ ...o, switch: [rate, back * rate] }, seq, burn)]
+  })
+}
+export const peak = points => points.reduce((a, b) => b[1] > a[1] ? b : a)
+
+// Environments alternate; each stretch lasts an exponentially distributed time.
 export function sequence(o, rng, hours) {
-  const p = S(o), out = []
-  let t = 0, env = 0
-  while (t < hours) {
-    const d = -p.mean[env] * Math.log(1 - rng())
-    out.push([env, Math.min(d, hours - t)])
-    t += d
-    env = (env + 1) % p.mean.length
+  const out = []
+  for (let t = 0, env = 0; t < hours; env = 1 - env) {
+    const d = Math.min(-o.mean[env] * Math.log(1 - rng()), hours - t)
+    out.push([env, d]); t += d
   }
   return out
 }
 
-// Sensing: the cell reads the environment and moves to the matching phenotype, but only after a
-// delay, sometimes reading it wrong, and paying a cost in growth the whole time. The move itself is
-// fast compared with everything else here, so we use one high rate for it.
-export const FAST = 20
-
-export function growSense(o, seq, sense) {
-  const p = S(o), k = p.growth[0].length
-  const parts = []
-  let target = 0
-  for (const [env, t] of seq) {
-    const wait = Math.min(sense.delay, t)
-    if (wait > 0) parts.push([env, wait, target])             // still acting on the last reading
-    const read = sense.wrong > 0 && sense.read?.() < sense.wrong ? (env + 1) % k : env
-    target = read
-    if (t > wait) parts.push([env, t - wait, target])
-  }
-  let v = new Float64Array(k).fill(1 / k), log = 0, hours = 0
-  for (const [env, t, want] of parts) {
-    const A = build({ ...p, switch: new Array(k).fill(0), sense: { cost: sense.cost } }, env)
-    for (let j = 0; j < k; j++) if (j !== want) { A[want][j] += FAST; A[j][j] -= FAST }
-    v = step(A, v, t)
-    let sum = 0
-    for (const x of v) sum += x
-    if (!(sum > 0)) return { perDay: -Infinity, hours: hours + t, dead: true }
-    log += Math.log(sum)
-    for (let i = 0; i < k; i++) v[i] /= sum
-    hours += t
-  }
-  return { perDay: log / Math.LN2 / hours * 24, hours, mix: Array.from(v), dead: false }
-}
-
-// The best constant switching rate, found by searching on a log scale.
-export function best(o, seq, lo = 1e-3, hi = 3, steps = 36) {
-  let top = { perDay: -Infinity, rate: lo }
-  for (let i = 0; i <= steps; i++) {
-    const rate = lo * (hi / lo) ** (i / steps)
-    const g = grow({ ...o, switch: o.switch.map((_, j) => rate * (o.ratio ? o.ratio[j] : 1)) }, seq)
-    if (g.perDay > top.perDay) top = { perDay: g.perDay, rate, mix: g.mix }
-  }
-  return top
-}
-
-export function rng(seed) {
-  let a = seed
+export function rng(a) {
   return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32 }
 }

@@ -1,40 +1,42 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { grow, sequence, rng, DEFAULTS, build, step } from '../src/model.js'
+import { DEFAULTS, grow, sense, commit, curve, peak, sequence, rng } from '../src/model.js'
+import { against } from '../bench/check.mjs'
+import { history, solve } from '../src/worker.js'
 
-const perHour = perDay => perDay * Math.LN2 / 24
+const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, a + ' vs ' + b)
+const day = x => x * 24 / Math.LN2
+const seq = sequence(DEFAULTS, rng(7), 9000)
 
-test('with no switching, growth is just the time-weighted average', () => {
-  const o = { ...DEFAULTS, switch: [0, 0], growth: [[0.6, 0], [-2, -0.02]] }
-  // Only normal cells: lock the population there by starting with one phenotype.
-  const only = { ...o, growth: [[0.6, 0.6], [-2, -2]] }
-  const seq = [[0, 10], [1, 2], [0, 10], [1, 2]]
-  const want = (0.6 * 20 - 2 * 4) / 24
-  assert.ok(Math.abs(perHour(grow(only, seq).perDay) - want) < 1e-6)
+test('matches the eigenvalue of a repeating environment, found another way', () => {
+  for (const x of against(8)) near(x.simulated, x.eigenvalue, 1e-4)
 })
-
-test('a periodic environment matches the leading eigenvalue of one period', () => {
-  // Independent check: repeat one period many times (the simulation), against the growth factor
-  // of a single period applied to its own steady mix (power iteration).
-  const o = { ...DEFAULTS, mean: [8, 3] }
-  const period = [[0, 8], [1, 3]]
-  let v = new Float64Array([0.5, 0.5])
-  for (let i = 0; i < 400; i++) {
-    for (const [env, t] of period) v = step(build(o, env), v, t)
-    let s = 0; for (const x of v) s += x
-    for (let j = 0; j < v.length; j++) v[j] /= s
+test('switching alone neither makes nor loses cells', () => near(grow({ ...DEFAULTS, growth: [[0, 0], [0, 0]] }, seq), 0))
+test('no strategy beats the best cell type in each environment', () => {
+  const ceiling = sense(DEFAULTS, seq, { delay: 0, wrong: 0, cost: 0 })
+  for (const [, y] of curve(DEFAULTS, seq, 5)) assert.ok(y < ceiling)
+})
+test('never persisting is the time-weighted average', () => near(commit(DEFAULTS, [[0, 10], [1, 2]]), day((6 - 4) / 12)))
+test('sensing: perfect, delayed, costly', () => {
+  const o = { growth: [[1, 0], [-1, 0]] }, two = [[0, 1], [1, 1]], s = x => sense(o, two, { delay: 0, wrong: 0, cost: 0, ...x })
+  near(s({}), day(.5)); near(s({ delay: 1 }), 0); near(s({ cost: .25 }), day(.25))
+})
+test('separate mistakes hedge, shared mistakes do not', () => {
+  const o = { growth: [[1, 0], [-1, 0]] }, s = shared => sense(o, [[0, 1]], { delay: 0, wrong: .5, cost: 0, shared })
+  near(s(false), day(Math.log((Math.E + 1) / 2))); near(s(true), day(.5))
+})
+test('best rate is near the environment rate when the two mirror each other', () => {
+  const o = { mean: [50, 50], growth: [[.6, -.6], [-.6, .6]] }, [rate] = peak(curve(o, sequence(o, rng(11), 40000), 1))
+  assert.ok(rate * 50 > 1 / 3 && rate * 50 < 3, String(rate))
+})
+test('the chart stops at 400 hours and can go down', () => {
+  const { points, bands } = history(DEFAULTS, [[1, 500]]), [end, total] = points.at(-1)
+  assert.deepEqual(bands, [[0, 400, 1]]); assert.equal(end, 400); assert.ok(total < 0)
+})
+test('extreme settings still give finite numbers', () => {
+  const base = { rate: .02, delay: 12, wrong: 1, cost: .5, shared: false }
+  for (const mean of [[100, 50], [1, .5], [20, 0]]) for (const growth of [[[2, 2], [2, 2]], [[-3, -3], [-3, -3]], [[2, -3], [-3, 2]]]) {
+    const r = solve({ ...base, mean, growth })
+    assert.ok([r.score, ...r.others, ...r.peak, ...r.points.flat()].every(Number.isFinite), JSON.stringify({ mean, growth }))
   }
-  let w = Float64Array.from(v)
-  for (const [env, t] of period) w = step(build(o, env), w, t)
-  let factor = 0; for (const x of w) factor += x
-  const eigen = Math.log(factor) / 11
-  const many = grow(o, Array.from({ length: 300 }, () => period).flat(), 110)
-  assert.ok(Math.abs(perHour(many.perDay) - eigen) < 2e-2 * Math.abs(eigen), perHour(many.perDay).toFixed(6) + ' vs ' + eigen.toFixed(6) + ' per hour')
-})
-
-test('switching too fast or too slow both cost growth', () => {
-  const seq = sequence(DEFAULTS, rng(7), 4000)
-  const at = s => grow({ ...DEFAULTS, switch: [s, s * 5] }, seq).perDay
-  const best = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3].map(s => [s, at(s)]).sort((a, b) => b[1] - a[1])[0]
-  assert.ok(best[0] > 0.001 && best[0] < 0.3, 'best switching rate ' + best[0])
 })

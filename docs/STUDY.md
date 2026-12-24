@@ -1,6 +1,4 @@
-# The uncertainty study: rules and history
-
-The pass marks in the project plan were fixed before anything was built. The ranges and claims below were fixed in `bench/study.mjs` before the full run, and the only run of the full study is the one reported.
+# The study: rules, history and results
 
 **Question.** The defaults on the page are one guess. If the growth rates and the timing of the environment were different, would the same strategy still win?
 
@@ -16,14 +14,52 @@ The pass marks in the project plan were fixed before anything was built. The ran
 | Persister growth, under the drug | -0.2 to 0 per hour |
 | How much faster persisters wake than normals hide | 1 to 10 times |
 
-Each set is run through one random environment sequence of 9000 hours, drawn from its own seed. The first 900 hours are not scored, so the starting mix of cell types does not count.
+**Scoring.** Each set gets two random histories of 9000 hours. The switching rate is tuned on the first by trying 121 rates from 0.00001 to 3 per hour. Every strategy is then scored on the second. The first 900 hours are left out, so the starting mix does not count.
 
-**Strategies.** (1) **Hedging**: the best constant switching rate, found by searching 30 rates from 0.001 to 3 per hour. (2) **Commit**: every cell stays Normal. (3) **A good sensor**: reacts in 0.5 h, misreads 5% of changes, costs 0.02 per hour of growth at all times. (4) **A poor sensor**: reacts in 4 h, misreads 25%, costs 0.05 per hour.
+**Strategies.**
+1. **Gambling** at the tuned rate.
+2. **Never persist.**
+3. **A good sensor:** reacts after 0.5 hours, wrong 5% of the time, costs 0.02 per hour of growth.
+4. **A poor sensor:** reacts after 4 hours, wrong 25% of the time, costs 0.05 per hour.
 
-**Claims, each counted over the sets that stayed alive.**
-- **A.** Hedging beats committing to Normal.
-- **B.** The good sensor beats hedging.
-- **C.** The poor sensor loses to hedging.
-- **D.** The best switching rate is within a factor of three of the rate at which good times end.
+Each sensor is scored twice: once with every cell making its own mistakes, and once with all cells making the same mistake together.
 
-A claim "holds" at 90% or more, is "against" at 10% or less, and anything between is reported as uncertain.
+**Verdicts.** A comparison "holds" at 90% of sets or more, is "against" at 10% or less, and is otherwise uncertain.
+
+## History
+
+The ranges, sensors and verdict rule were set before the first full run, and have not changed. **We had seen the first run's results before making the changes below.**
+
+1. In the first run all cells misread the environment together. Real cells each do their own sensing, so we made separate mistakes the main case and kept shared mistakes as a second one.
+2. In the first run the gambling rate was tuned and scored on the same history, which favoured gambling. It is now scored on a new one.
+3. In the first run the 900-hour start-up was left out for only one strategy. It is now left out for all of them.
+4. The search for the best rate used to stop at 0.001 per hour. It now goes down to 0.00001. In 12 sets it still ends there, which means hardly switching at all is best.
+
+| First run, shared mistakes only | Share of sets |
+|---|---|
+| Gambling beats never persisting | 96.5% (holds) |
+| The good sensor beats gambling | 70% (uncertain) |
+| Gambling beats the poor sensor | 100% (holds) |
+| Best rate within three times of how often good times end | 62% (uncertain) |
+
+## Results
+
+| Final run | Share of sets |
+|---|---|
+| Gambling beats never persisting | 94% (holds) |
+| The good sensor beats gambling, separate mistakes | 98% (holds) |
+| The good sensor beats gambling, shared mistakes | 79.5% (uncertain) |
+| Gambling beats the poor sensor, separate mistakes | 100% (holds) |
+| Gambling beats the poor sensor, shared mistakes | 100% (holds) |
+| Best rate within three times of how often good times end | 62.5% (uncertain) |
+
+| Doublings per day | Median | Middle 90% of sets |
+|---|---|---|
+| Good sensor, separate mistakes | 14.7 | 5.5 to 27.0 |
+| Good sensor, shared mistakes | 13.7 | 3.5 to 25.9 |
+| Gambling | 12.5 | 3.2 to 25.3 |
+| Poor sensor, separate mistakes | 10.0 | 0.3 to 23.3 |
+| Never persist | 6.3 | -23.8 to 25.0 |
+| Poor sensor, shared mistakes | 6.1 | -8.6 to 18.2 |
+
+With shared mistakes, the good sensor won in 83.7% of the 49 sets where good times lasted under 20 hours on average, and 67.1% of the 76 where they lasted 40 hours or more. That fits Kussell and Leibler's result that random switching gains on sensing when the environment changes rarely. We looked at this split after the run.

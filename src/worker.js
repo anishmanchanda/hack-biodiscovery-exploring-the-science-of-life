@@ -1,65 +1,31 @@
-import {rng,sequence,build,step,grow} from './model.js'
+import { rng, sequence, build, advance, grow, sense, commit, curve, peak } from './model.js'
 
-export function compare({growth,delay,wrong,cost},seq){
-  let normal=0,sensor=0,p=1,time=0
-  for(const [env,t] of seq){
-    const [a,b]=growth[env], lag=Math.min(delay,t)
-    normal+=a*t
-    sensor+=(p*a+(1-p)*b)*lag-cost*t
-    if(t>delay) p=env?wrong:1-wrong
-    sensor+=(p*a+(1-p)*b)*(t-lag)
-    time+=t
+const HOURS = 9000, BURN = 900, BACK = 5
+
+// Net doublings and the Normal share over the first 400 hours, for the chart.
+export function history(o, seq) {
+  let v = [.5, .5], time = 0, total = 0
+  const points = [[0, 0, .5]], bands = []
+  for (const [env, t] of seq) {
+    const end = Math.min(400, time + t), A = build(o, env)
+    bands.push([time, end, env])
+    while (time < end) {
+      const next = Math.min(end, time + .25), [mix, log] = advance(A, v, next - time)
+      v = mix; total += log / Math.LN2; time = next
+      points.push([time, total, v[0]])
+    }
+    if (time >= 400) break
   }
-  const scale=24/time/Math.LN2
-  return [sensor*scale,normal*scale]
+  return { points, bands }
 }
 
-export function history(o,seq){
-  let v=[.5,.5],time=0,total=0
-  const points=[[0,0,.5]],bands=[]
-  for(const [env,t] of seq){
-    const end=Math.min(400,time+t), A=build(o,env)
-    bands.push([time,end,env])
-    while(time<end){
-      const next=Math.min(end,time+.25)
-      v=step(A,v,next-time)
-      const sum=v[0]+v[1]
-      total+=Math.log2(sum)
-      v=[v[0]/sum,v[1]/sum]
-      time=next
-      points.push([time,total,v[0]])
-    }
-    if(time>=400) break
-  }
-  return {points,bands}
+export function solve(o) {
+  // With no drug there is one endless stretch, cut in pieces so that the start-up can be left out.
+  const seq = o.mean[1] ? sequence(o, rng(7), HOURS) : Array.from({ length: 90 }, () => [0, 100])
+  const now = { ...o, switch: [o.rate, BACK * o.rate] }, points = curve(o, seq, BACK, BURN)
+  return { score: grow(now, seq, BURN), ...history(now, seq), curve: points, peak: peak(points), others: [sense(o, seq, o, BURN), commit(o, seq, BURN)] }
 }
 
-let latest,cache
-if(typeof self!=='undefined') self.onmessage=async({data:{id,o}})=>{
-  latest=id
-  if(!o)return
-  try{
-    const key=JSON.stringify([o.mean,o.growth])
-    const seq=o.mean[1]?sequence(o,rng(7),3000):[[0,3000]]
-    // Split long intervals to keep population sizes representable.
-    const chunks=seq.flatMap(([e,t])=>{
-      const n=Math.ceil(t/50)
-      return Array.from({length:n},()=>[e,t/n])
-    })
-    const options=s=>({growth:o.growth,switch:[s,5*s]})
-    const score=s=>grow(options(s),chunks).perDay
-    postMessage({id,score:score(o.rate),...history(options(o.rate),seq)})
-    if(cache?.key!==key){
-      const curve=[]
-      for(let i=0;i<=60;i++){
-        await new Promise(resolve=>setTimeout(resolve,0))
-        if(id!==latest)return
-        const s=.001*3000**(i/60)
-        curve.push([s,score(s)])
-        postMessage({id,progress:Math.round((i+1)/61*100)})
-      }
-      cache={key,curve}
-    }
-    postMessage({id,curve:cache.curve,others:compare(o,seq)})
-  }catch(error){if(id===latest)postMessage({id,error:error.message})}
+if (typeof self !== 'undefined') self.onmessage = ({ data: { id, o } }) => {
+  try { postMessage({ id, ...solve(o) }) } catch (error) { postMessage({ id, error: error.message }) }
 }

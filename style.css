@@ -36,6 +36,8 @@ h3,label,summary{font-size:15px;font-weight:550}
 aside .legend{display:grid;gap:9px}
 #bars strong, .legend strong { float: right }
 canvas{display:block;width:100%;height:244px}
+#progress{min-width:9em;min-height:1.5em;text-align:right}
+
 #curve{margin:22px 0;height:290px}
 .preset{gap:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:24px 0}
@@ -59,3 +61,15 @@ i{position:absolute}
 .sources{font-size:.92rem;overflow-wrap:anywhere}
 .sources li,#about ul li{margin:.5rem 0}
 #about p,#about ul{max-width:46rem}
+
+#study .range{display:grid;grid-template-columns:1fr 1fr 10rem;align-items:center;gap:14px;margin:.7rem 0}
+#study .track{position:relative;display:block;background:#d9e3dd;height:7px;border-radius:4px}
+#study .track b,#study .track em{position:absolute;background:var(--ink,#15605c);height:100%;border-radius:4px}
+#study .track em{width:11px;height:11px;top:-2px;margin-left:-5px;border-radius:50%;outline:2px solid #faf8f3}
+#study .claim{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline;margin:.45rem 0}
+#study .note{font-size:.9rem;opacity:.75}
+#study small{opacity:.75}
+@media(max-width:700px){#study .range{grid-template-columns:1fr;gap:5px}}
+#study small{text-transform:none;letter-spacing:normal;font-size:.88rem;display:block;font-weight:400}
+#shared{display:inline;width:auto;margin:0 .5rem 0 0}
+#sensor + p label{display:inline;font-weight:400}
