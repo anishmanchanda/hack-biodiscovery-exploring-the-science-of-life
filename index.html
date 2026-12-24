@@ -41,7 +41,7 @@
 <p>When an antibiotic hits bacteria, a few slow-growing cells called persisters can survive. They are not resistant mutants, just cells that were already in a different state <a href="#r1">[1]</a>. Here the environment flips at random between good times and a drug. Normal cells grow fast but die under the drug. Persisters barely grow, but survive it.</p>
 <p>Within each stretch, growth and switching have an exact solution, so there is no time-step error. The score is long-run growth in doublings per day. A strategy that does well on most days can still lose if one bad stretch nearly wipes it out.</p>
 <p>Mixed populations can outgrow uniform ones when the environment keeps changing <a href="#r3">[3]</a>. When it changes rarely, random switching can even beat sensing, and the best switching rates mimic the environment <a href="#r2">[2]</a>. Yeast built to switch at different speeds showed the same pattern: fast switchers won when conditions changed fast, and slow switchers when they changed rarely <a href="#r4">[4]</a>.</p>
-<p>What we add is the tick box above. If each cell makes its own mistakes, a few are always prepared by accident. If all cells err together, that protection is gone.</p>
+<p>The tick box above shows why it matters who makes the mistake. If cells err separately, the ones that read correctly quickly outgrow the few that don't. If they err together, the whole population spends a stretch in the wrong state. Earlier theory found the same direction: information can be worth more when chance acts on each individual separately <a href="#r5">[5]</a>.</p>
 <h2>What this can't tell you</h2>
 <ul>
 <li><strong>Real rates.</strong> The numbers here are illustrative, chosen to make the trade-off easy to see. They were not measured.</li>
@@ -56,6 +56,7 @@
 <li id="r2">Kussell E, Leibler S (2005). Phenotypic diversity, population growth, and information in fluctuating environments. <em>Science</em> 309:2075-2078. <a href="https://doi.org/10.1126/science.1114383">doi:10.1126/science.1114383</a></li>
 <li id="r3">Thattai M, van Oudenaarden A (2004). Stochastic gene expression in fluctuating environments. <em>Genetics</em> 167:523-530. <a href="https://doi.org/10.1534/genetics.167.1.523">doi:10.1534/genetics.167.1.523</a></li>
 <li id="r4">Acar M, Mettetal JT, van Oudenaarden A (2008). Stochastic switching as a survival strategy in fluctuating environments. <em>Nature Genetics</em> 40:471-475. <a href="https://doi.org/10.1038/ng.110">doi:10.1038/ng.110</a></li>
+<li id="r5">Rivoire O, Leibler S (2011). The value of information for populations in varying environments. <em>Journal of Statistical Physics</em> 142:1124-1166. <a href="https://doi.org/10.1007/s10955-011-0166-2">doi:10.1007/s10955-011-0166-2</a></li>
 </ol>
 </section>
 </main></body></html>

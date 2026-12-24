@@ -1,0 +1,40 @@
+{
+ "sets": 200,
+ "cost": [
+  {
+   "wrong": 0.001,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.001,
+   "medianCostShared": 0.024
+  },
+  {
+   "wrong": 0.01,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.014,
+   "medianCostShared": 0.243
+  },
+  {
+   "wrong": 0.05,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.069,
+   "medianCostShared": 1.216
+  },
+  {
+   "wrong": 0.1,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.142,
+   "medianCostShared": 2.432
+  },
+  {
+   "wrong": 0.25,
+   "helpsSeparate": 0,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.391,
+   "medianCostShared": 6.079
+  }
+ ]
+}

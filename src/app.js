@@ -80,7 +80,7 @@ worker.onmessage=({data:d})=>{
 }
 run()
 const STRATEGY = {
-  hedge: ['Gambling at the best rate', 'Cells switch at random, with no information.'],
+  hedge: ['Gambling at the best rate', 'Cells switch at random, without reading the environment.'],
   good: ['A good sensor', 'Reacts in 0.5 h, misreads 5%, costs 0.02 /h.'],
   poor: ['A poor sensor', 'Reacts in 4 h, misreads 25%, costs 0.05 /h.'],
   commit: ['Always Normal', 'No persisters at all.']

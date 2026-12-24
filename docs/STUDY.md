@@ -28,7 +28,7 @@ Each sensor is scored twice: once with every cell making its own mistakes, and o
 
 ## History
 
-The ranges, sensors and verdict rule were set before the first full run, and have not changed. **We had seen the first run's results before making the changes below.**
+The ranges, sensors and verdict rule were set before the first full run, and have not changed. A 4-draw trial was looked at first, to check that the code ran. **We had seen the first run's results before making the changes below.**
 
 1. In the first run all cells misread the environment together. Real cells each do their own sensing, so we made separate mistakes the main case and kept shared mistakes as a second one.
 2. In the first run the gambling rate was tuned and scored on the same history, which favoured gambling. It is now scored on a new one.
@@ -63,3 +63,7 @@ The ranges, sensors and verdict rule were set before the first full run, and hav
 | Poor sensor, shared mistakes | 6.1 | -8.6 to 18.2 |
 
 With shared mistakes, the good sensor won in 83.7% of the 49 sets where good times lasted under 20 hours on average, and 67.1% of the 76 where they lasted 40 hours or more. That fits Kussell and Leibler's result that random switching gains on sensing when the environment changes rarely. We looked at this split after the run.
+
+## Do mistakes ever help?
+
+We first thought separate mistakes helped by leaving a few persisters ready. We tested that afterwards with `node bench/mistakes.mjs`, and it was wrong: a 5% error rate beat a perfect reading in only 1 of 200 sets. Separate mistakes are simply cheap. Their median cost was 0.07 doublings a day, against 1.22 for shared ones.

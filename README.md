@@ -20,12 +20,12 @@ sh test.sh
 ## The strategies
 
 - **Never persist.** Every cell stays Normal, grows fast, and dies under the drug.
-- **Gamble.** Cells switch at random between Normal and Persister, with no information.
+- **Gamble.** Cells switch at random between Normal and Persister, without knowing which environment they are in.
 - **Sense.** Cells read the environment and switch on purpose. They pay with a delay, mistakes and a running cost.
 
-## What is new here
+## Background, and what we add
 
-Kussell & Leibler (2005) already showed that random switching can beat sensing when the environment changes rarely, and that the best switching rates then mimic the environment. We rebuild both results so anyone can try them, and add one question: does it matter whether cells make their mistakes separately or together?
+Kussell & Leibler (2005) already showed that random switching can beat sensing when the environment changes rarely, and that the best switching rates then mimic the environment. Rivoire & Leibler (2011) showed that information can be worth more when chance acts on each individual separately than when everyone shares the same signal. We claim no new theory. We put these ideas in one simulation that anyone can try, and test how often each comparison survives different growth rates and timings.
 
 ## What we found
 
@@ -39,9 +39,9 @@ We scored every strategy on 200 random sets of growth rates and environment timi
 | Gambling beats a poor sensor, separate or shared mistakes | 100% | holds |
 | The best switching rate is within three times, either way, of how often good times end | 62.5% | uncertain |
 
-- **Mistakes can protect a population, if cells make them separately.** A few cells that misread good times as danger become persisters, so a slightly faulty sensor hedges by accident. When every cell errs together, that protection is gone, and the same sensor is no longer a safe bet.
+- **Mistakes are cheap if cells make them separately, and costly if they share them.** Misreading 5% of the time costs the good sensor a median of 0.07 doublings a day with separate mistakes, and 1.22 with shared ones ([results/mistakes.json](results/mistakes.json)). When cells err separately, the ones that read correctly quickly outgrow the few that don't. A shared mistake puts everyone in the wrong state for a whole stretch.
 - **Gambling usually beats never persisting,** by a median of 12.5 doublings a day against 6.3.
-- **A slow, unreliable, costly sensor lost every time.** Random switching did better with no information at all.
+- **A slow, unreliable, costly sensor lost every time.** Random switching did better without knowing the current environment, though its rate had been tuned to that kind of environment and the sensor's settings had not.
 
 A comparison "holds" at 90% of sets or more. These are results about a simple model, not measurements of real bacteria. The rules, ranges and history are in [docs/STUDY.md](docs/STUDY.md), and every number is in [results/study.json](results/study.json).
 
@@ -77,5 +77,6 @@ In the study, persisters wake 1 to 10 times faster than Normal cells hide, and o
 2. Kussell & Leibler (2005). Phenotypic diversity, population growth, and information in fluctuating environments. Science 309:2075-2078. doi:10.1126/science.1114383
 3. Thattai & van Oudenaarden (2004). Stochastic gene expression in fluctuating environments. Genetics 167:523-530. doi:10.1534/genetics.167.1.523
 4. Acar, Mettetal & van Oudenaarden (2008). Stochastic switching as a survival strategy in fluctuating environments. Nature Genetics 40:471-475. doi:10.1038/ng.110
+5. Rivoire & Leibler (2011). The value of information for populations in varying environments. Journal of Statistical Physics 142:1124-1166. doi:10.1007/s10955-011-0166-2
 
 Claude and OpenAI Codex wrote the code. See [DISCLOSURES.md](DISCLOSURES.md). MIT licence.
