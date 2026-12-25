@@ -30,5 +30,5 @@ const summary = {
   },
   rateAtSearchFloor: rows.filter(x => x.rate <= LOW * 1.01).length
 }
-writeFileSync('results/study.json', JSON.stringify({ ...summary, rows }, (k, x) => typeof x === 'number' ? +x.toPrecision(5) : x) + '\n')
+writeFileSync('results/study.json', JSON.stringify({ ...summary, rows }) + '\n')
 console.log(JSON.stringify(summary, null, 1))

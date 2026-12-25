@@ -15,3 +15,9 @@
 **Data.** None. No organism, patient, participant or dataset was involved. Every number in `results/` comes from this simulation.
 
 **Licence.** MIT, see `LICENSE`.
+
+## Fix round
+
+Codex corrected study serialization, replayed the scores, added paired reversal counts, updated the worker and page, and prepared a captioned video using simulated results. The map is a post hoc analysis. The literature comparison is qualitative. There was no student trial.
+
+The app and automated suite remain dependency-free. Local production and preview tools included jsdom, @napi-rs/canvas, FFmpeg and ImageMagick. Playwright and Chrome were attempted for preview. No browser automation library ships in the page.

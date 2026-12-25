@@ -15,13 +15,13 @@ function slider(group,key,title,min,max,step,value,unit=''){
   }
   input.oninput=()=>run()
 }
-slider('settings','rate','Switching rate',Math.log(.001),Math.log(3),'any',Math.log(.02),' /h')
+slider('settings','rate','Switching rate',Math.log(.00001),Math.log(3),'any',Math.log(.02),' /h')
 slider('settings','good','Good times',1,100,1,20,' h')
 slider('settings','drug','Drug duration',.5,50,.5,2,' h')
 ;['Normal in good times','Persister in good times','Normal under drug','Persister under drug'].forEach((name,i)=>slider('growth','g'+i,name,-3,2,.01,[.6,0,-2,-.02][i]))
 slider('sensor','delay','Delay',0,12,.1,.5,' h')
 slider('sensor','wrong','Wrong readings',0,100,1,5,'%')
-slider('sensor','cost','Growth cost',0,.5,.005,.03,' /h')
+slider('sensor','cost','Growth cost',0,.5,.005,.02,' /h')
 const shared=el('shared')
 shared.onchange=()=>run()
 let id=0,timer,o,data={}
@@ -43,7 +43,12 @@ function preset(){
   run()
 }
 el('preset').onchange=preset
-el('reset').onclick=()=>{el('preset').selectedIndex=0;preset()}
+el('flip').onclick=()=>{
+  el('preset').selectedIndex=2
+  preset()
+  el('pair').scrollIntoView({block:'center'})
+}
+el('reset').onclick=()=>{el('preset').selectedIndex=0;ask(0);preset()}
 function redraw(){
   art(el('art'))
   if(data.points)plot(el('history'),data)
@@ -70,17 +75,30 @@ worker.onmessage=({data:d})=>{
   const peak=d.peak
   const env=o.mean[1]?1/o.good:0
   Object.assign(data,{curve:d.curve,peak,env})
-  el('best').textContent='The best tested rate is '+peak[0].toPrecision(3)+'/h ('+peak[1].toFixed(2)+' doublings per day)'+(env&&peak[0]<.00101?'. That is the lowest rate on the chart, so switching hardly pays here.':env?', '+(peak[0]/env).toFixed(2)+' times the rate at which good times end ('+env.toPrecision(3)+'/h).':'. Without drug exposure the environment never changes.')
-  const scores=[peak[1],...d.others],lo=Math.min(0,...scores),range=Math.max(0,...scores)-lo||1
-  const ranking=['Gambling at the best rate','Sensor','Always Normal'].map((name,i)=>[name,scores[i]]).sort((a,b)=>b[1]-a[1])
+  el('best').textContent='Best tested rate '+peak[0].toPrecision(3)+'/h. Gambling scores '+peak[1].toFixed(2)+' on the search history and '+d.gamble.toFixed(2)+' on the test history, in doublings per day.'+(env?' The dashed line marks how often good times end.':' The environment never changes.')
+  el('separate').textContent=d.separate.toFixed(2)
+  el('together').textContent=d.shared.toFixed(2)
+  el('pair').classList.toggle('together',o.shared)
+  function versus(score){
+    const delta=score-d.gamble
+    if(Math.abs(delta)<1e-6)return 'Tied with gambling'
+    return (Math.abs(delta)<.01?'<0.01':Math.abs(delta).toFixed(2))+(delta>0?' above gambling':' below gambling')
+  }
+  el('separate-result').textContent=versus(d.separate)
+  el('shared-result').textContent=versus(d.shared)
+  const gap=d.separate-d.shared
+  const flip=(d.separate-d.gamble)*(d.shared-d.gamble)<0
+  el('difference').textContent=(flip?'The winner flips against gambling. ':'')+(Math.abs(gap)<1e-6?'The sensors tie.':'Sharing mistakes '+(gap>0?'costs ':'gains ')+(Math.abs(gap)<.01?'less than 0.01':Math.abs(gap).toFixed(2))+' doublings per day here.')
+  const scores=[d.gamble,...d.others],lo=Math.min(0,...scores),range=Math.max(0,...scores)-lo||1
+  const ranking=['Tuned gamble',o.shared?'Shared sensor':'Separate sensor','Always Normal'].map((name,i)=>[name,scores[i]]).sort((a,b)=>b[1]-a[1])
   el('bars').innerHTML=ranking.map(([name,x])=>name+'<strong>'+x.toFixed(2)+'</strong><div><i style="left:'+100*(Math.min(0,x)-lo)/range+'%;width:'+100*Math.abs(x)/range+'%"></i></div>').join('')
   const margin=ranking[0][1]-ranking[1][1]
-  el('winner').textContent=margin<.000001?'The leading strategies tie.':ranking[0][0]+' beats '+ranking[1][0]+' by '+(margin<.01?'less than 0.01':margin.toFixed(2))+' doublings per day.'
+  el('winner').textContent=margin<.000001?'The leading strategies tie.':ranking[0][0]+' beats '+ranking[1][0].toLowerCase()+' by '+(margin<.01?'less than 0.01':margin.toFixed(2))+' doublings per day.'
   redraw()
 }
 run()
 const STRATEGY = {
-  hedge: ['Gambling at the best rate', 'Cells switch at random, without reading the environment.'],
+  hedge: ['Tuned gamble', 'Cells switch at random, without reading the environment.'],
   good: ['A good sensor', 'Reacts in 0.5 h, misreads 5%, costs 0.02 /h.'],
   poor: ['A poor sensor', 'Reacts in 4 h, misreads 25%, costs 0.05 /h.'],
   commit: ['Always Normal', 'No persisters at all.']
@@ -103,7 +121,7 @@ async function study(){
     if(!r.ok)throw Error()
     const s=await r.json()
     const scores=s.scores, keys=Object.keys(STRATEGY).filter(k=>scores[k])
-    add(box,'p','').innerHTML='<b>A good sensor is a safe bet only if cells make their mistakes separately.</b>'
+    add(box,'p','A comparison “holds” in at least 90% of draws. At 10% or below we report “against”. Everything between is uncertain.')
     add(box,'p','The settings above are one guess. We drew '+s.draws+' different sets of growth rates and environment timings, scored every strategy in each, and counted how often each comparison held.')
     const lo=Math.min(...keys.map(k=>scores[k].p5)), hi=Math.max(...keys.map(k=>scores[k].p95))
     const pct=n=>100*(n-lo)/((hi-lo)||1)+'%'
@@ -128,3 +146,81 @@ async function study(){
   }catch(e){box.textContent='Study results are not available yet. You can still explore the simulation above.'}
 }
 study()
+
+const questions = [
+  ['In the rare-drug example, which sensor beats gambling?', ['Both','Only separate','Only shared','Neither'], 1,
+    'At the same error rate, a shared mistake affects the whole population. Try a winner flip to compare scores.'],
+  ['If the error rate drops to zero, which sensor scores higher?', ['Separate','Shared','They tie'], 2,
+    'With no mistakes the sensors make identical choices. Move Wrong readings to zero to check.']
+]
+function ask(index){
+  const [prompt,answers,correct,why]=questions[index]
+  el('question').textContent=prompt
+  el('feedback').textContent=''
+  const box=el('answers')
+  box.replaceChildren()
+  for(const [i,name] of answers.entries()){
+    const button=document.createElement('button')
+    button.textContent=name
+    button.onclick=()=>{
+      el('feedback').textContent=(i===correct?'Correct. ':'Answer — '+answers[correct]+'. ')+why
+      for(const option of box.children)option.disabled=true
+      box.children[correct].classList.add('primary')
+      const next=document.createElement('button')
+      next.textContent=index?'Try again':'Next question →'
+      next.onclick=()=>ask((index+1)%questions.length)
+      box.append(next)
+    }
+    box.append(button)
+  }
+}
+ask(0)
+
+const percent=n=>+(100*n).toFixed(1)+'%'
+async function readResult(name){
+  const response=await fetch('./results/'+name+'.json')
+  if(!response.ok)throw Error(name)
+  return response.json()
+}
+async function findings(){
+  const [map,loss]=await Promise.all([readResult('flips'),readResult('mistakes')])
+  const j=map.errors.indexOf(.05), pair=loss.cost.find(x=>x.wrong===map.errors[j])
+  el('study-error').textContent=percent(pair.wrong)
+  el('losses').innerHTML='<strong>'+pair.medianCostSeparate+'</strong> separate · <strong>'+pair.medianCostShared+'</strong> shared <span>median doublings lost per day</span>'
+  const heat=el('heat')
+  const header=(text)=>{
+    const label=document.createElement('span')
+    label.textContent=text
+    heat.append(label)
+  }
+  header('Good hours')
+  map.errors.forEach(e=>header(percent(e)))
+  for(const bin of map.bins){
+    const range=bin.from+'–'+(bin.to===60?'':'<')+bin.to+' h'
+    header(range)
+    bin.counts.forEach((count,i)=>{
+      const cell=document.createElement('button')
+      const share=count/bin.size
+      cell.textContent=percent(share)
+      cell.style.background='hsl(166 49% '+(95-71*share)+'%)'
+      cell.style.color=share>.59?'white':'#0c302b'
+      const detail=range+' of good times, '+percent(map.errors[i])+' error. The winner flipped in '+count+' of '+bin.size+' settings ('+percent(share)+').'
+      cell.setAttribute('aria-label',detail)
+      cell.setAttribute('aria-pressed','false')
+      cell.onclick=()=>{
+        heat.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
+        cell.setAttribute('aria-pressed','true')
+        el('bin').textContent=detail
+      }
+      heat.append(cell)
+    })
+  }
+  header('All sets')
+  map.totals.forEach(n=>header(percent(n/map.draws)))
+  heat.querySelectorAll('button')[(map.bins.length-1)*map.errors.length+j].click()
+  el('pattern').textContent='At '+percent(pair.wrong)+' error, '+map.totals[j]+' of '+map.draws+' settings changed winner. With '+percent(map.errors[j+1])+' error, that rose to '+map.totals[j+1]+'. These are paired comparisons against the same tuned gamble.'
+}
+findings().catch(()=>{
+  el('losses').textContent='Explore simulated sensor scores'
+  el('heat').textContent='Map unavailable. Reload to retry.'
+})

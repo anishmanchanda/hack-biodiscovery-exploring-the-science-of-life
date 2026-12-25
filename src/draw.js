@@ -84,7 +84,7 @@ export function plot(canvas,data,curve=false){
   const rough=(max-min||1)/4, magnitude=10**Math.floor(Math.log10(rough))
   const tick=[1,2,2.5,5,10].find(n=>n*magnitude>=rough)*magnitude
   const low=Math.floor(min/tick)*tick,high=Math.ceil(max/tick)*tick|| (low===0?tick:0)
-  const x=t=>left+(right-left)*(curve?Math.log(t*1000)/Math.log(3000):t/400)
+  const x=t=>left+(right-left)*(curve?Math.log(t/points[0][0])/Math.log(points.at(-1)[0]/points[0][0]):t/400)
   const y=v=>bottom-(v-low)/(high-low||1)*(bottom-top)
   c.fillStyle='#49645e'
   c.font='12px system-ui'
@@ -97,7 +97,7 @@ export function plot(canvas,data,curve=false){
     c.fillStyle='#49645e'
   }
   c.textAlign='center'
-  const ticks=curve?[.001,.01,.1,1,3]:Array.from({length:w<480?5:9},(_,i)=>i*(w<480?100:50))
+  const ticks=curve?(w<480?[.00001,.001,.1,3]:[.00001,.0001,.001,.01,.1,1,3]):Array.from({length:w<480?5:9},(_,i)=>i*(w<480?100:50))
   for(const t of ticks)c.fillText(t,x(t),bottom+18)
   c.fillText(curve?'Switching rate (per hour)':'Time (hours)',(left+right)/2,h-3)
   c.save()
