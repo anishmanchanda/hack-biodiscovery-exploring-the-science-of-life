@@ -30,11 +30,11 @@ Hedge Your Bets
 - No earlier code: everything was written for this event, starting on 25 December 2026.
 - The narration in the demo video is a synthetic voice.
 
-Solo entry by [[NAME]]. Team name: Hedge Your Bets.
+Solo entry by Anish Manchanda. Team name: Hedge Your Bets.
 
 ## Project Materials
 
-- Demo video: [[VIDEO]]
+- Demo video: https://www.youtube.com/watch?v=FH8srrQbnsw
 - Slides: `deck.html` in the repository
 - Prototype: the interactive simulation; run `./run.sh`, or download `docs/standalone.html` and open it
 - Study method and results: `docs/STUDY.md` and `results/` in the repository
@@ -52,4 +52,4 @@ No external datasets or third-party libraries were used.
 
 ## Project Link
 
-[[REPO]]
+https://github.com/anishmanchanda/hack-biodiscovery-exploring-the-science-of-life
