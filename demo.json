@@ -1,0 +1,9 @@
+{"steps": [
+ {"do": "goto", "text": "/", "say": "Some bacteria survive an antibiotic by sitting in a slow-growing state. Hedge Your Bets asks when cells should switch at random, and when they should sense the drug."},
+ {"do": "wait", "selector": "#bars", "say": "In this rare-drug example, sensing scores 19.03 doublings per day and gambling 18.65. Each cell misreads five percent of signals."},
+ {"do": "click", "selector": "#flip", "say": "Now all cells get the same reading. The error rate is unchanged, but sensing falls to 18 and gambling wins. They tie near 37 percent shared."},
+ {"do": "click", "selector": "#zoom", "say": "Zoomed into the longest drug stretch, this gambling population shifts toward persisters, the slow-growing cells that survive the drug."},
+ {"do": "wait", "selector": "#curve", "say": "To set the gamble, the page searches switching rates on one random history, then scores the best pair on a different one."},
+ {"do": "click", "selector": "#heat button:nth-of-type(24)", "say": "This map covers 200 simulated settings. With ten percent error and the longest good times, shared mistakes reversed the winner in 36 of 38."},
+ {"do": "wait", "selector": "#about", "say": "The theory comes from earlier work, and the rates are illustrative, not measured. This is a way to explore the idea, not advice about treatment."}
+]}

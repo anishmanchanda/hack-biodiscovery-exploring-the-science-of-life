@@ -1,0 +1,167 @@
+{
+ "eigenvalue": {
+  "settings": 30,
+  "worstGapDoublingsPerDay": 3.4889495736933895e-9,
+  "pairs": [
+   {
+    "simulated": -2.7593619850185997,
+    "eigenvalue": -2.7593619834146073
+   },
+   {
+    "simulated": 5.660170582907054,
+    "eigenvalue": 5.66017058441606
+   },
+   {
+    "simulated": 3.895239476355737,
+    "eigenvalue": 3.895239476354713
+   },
+   {
+    "simulated": 21.76082343504784,
+    "eigenvalue": 21.760823434933425
+   },
+   {
+    "simulated": 3.254447897773871,
+    "eigenvalue": 3.2544478977738516
+   },
+   {
+    "simulated": 18.355971236048376,
+    "eigenvalue": 18.355971236074634
+   },
+   {
+    "simulated": 6.945652572261461,
+    "eigenvalue": 6.945652572261956
+   },
+   {
+    "simulated": 17.719070976461026,
+    "eigenvalue": 17.719070976512022
+   },
+   {
+    "simulated": 7.24793552145856,
+    "eigenvalue": 7.247935521512909
+   },
+   {
+    "simulated": 2.7733838171348757,
+    "eigenvalue": 2.7733838171371694
+   },
+   {
+    "simulated": 10.566734476142084,
+    "eigenvalue": 10.56673447608934
+   },
+   {
+    "simulated": 5.264914433935611,
+    "eigenvalue": 5.264914433935281
+   },
+   {
+    "simulated": 14.24955150612379,
+    "eigenvalue": 14.249551506094122
+   },
+   {
+    "simulated": 7.721693333713174,
+    "eigenvalue": 7.7216933337146445
+   },
+   {
+    "simulated": 7.059833563220977,
+    "eigenvalue": 7.0598335632203835
+   },
+   {
+    "simulated": 12.925363830475138,
+    "eigenvalue": 12.925363830450072
+   },
+   {
+    "simulated": 10.414731644824322,
+    "eigenvalue": 10.414731644820531
+   },
+   {
+    "simulated": 9.954327155017356,
+    "eigenvalue": 9.954327155010422
+   },
+   {
+    "simulated": -0.23448309908650886,
+    "eigenvalue": -0.2344830990864596
+   },
+   {
+    "simulated": 29.366969676080554,
+    "eigenvalue": 29.366969675921624
+   },
+   {
+    "simulated": 18.090325118806167,
+    "eigenvalue": 18.090325122295116
+   },
+   {
+    "simulated": 0.7197435631525686,
+    "eigenvalue": 0.7197435631522182
+   },
+   {
+    "simulated": 14.078098185838156,
+    "eigenvalue": 14.07809818579734
+   },
+   {
+    "simulated": 5.166674052158518,
+    "eigenvalue": 5.166674052157519
+   },
+   {
+    "simulated": 6.184633438338301,
+    "eigenvalue": 6.184633438326086
+   },
+   {
+    "simulated": 8.245834989632886,
+    "eigenvalue": 8.245834989630193
+   },
+   {
+    "simulated": 24.822103296532433,
+    "eigenvalue": 24.822103296598364
+   },
+   {
+    "simulated": 7.937460852738587,
+    "eigenvalue": 7.9374608527757395
+   },
+   {
+    "simulated": -15.763253556246985,
+    "eigenvalue": -15.763253556225605
+   },
+   {
+    "simulated": 12.509439527483202,
+    "eigenvalue": 12.509439527466911
+   }
+  ]
+ },
+ "symmetric": [
+  {
+   "hours": 4,
+   "best": 0.0999,
+   "environment": 0.25,
+   "ratio": 0.4
+  },
+  {
+   "hours": 10,
+   "best": 0.0577,
+   "environment": 0.1,
+   "ratio": 0.58
+  },
+  {
+   "hours": 25,
+   "best": 0.029,
+   "environment": 0.04,
+   "ratio": 0.73
+  },
+  {
+   "hours": 50,
+   "best": 0.0167,
+   "environment": 0.02,
+   "ratio": 0.84
+  },
+  {
+   "hours": 100,
+   "best": 0.00902,
+   "environment": 0.01,
+   "ratio": 0.9
+  },
+  {
+   "hours": 200,
+   "best": 0.00469,
+   "environment": 0.005,
+   "ratio": 0.94
+  }
+ ],
+ "noGrowthDrift": -1.7682914301058355e-16
+}

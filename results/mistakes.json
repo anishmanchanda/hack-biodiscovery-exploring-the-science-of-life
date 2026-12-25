@@ -1,0 +1,42 @@
+{
+ "seed": 20261225,
+ "sets": 200,
+ "matches": 200,
+ "cost": [
+  {
+   "wrong": 0.001,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.001,
+   "medianCostShared": 0.025
+  },
+  {
+   "wrong": 0.01,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.013,
+   "medianCostShared": 0.253
+  },
+  {
+   "wrong": 0.05,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.068,
+   "medianCostShared": 1.266
+  },
+  {
+   "wrong": 0.1,
+   "helpsSeparate": 1,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.141,
+   "medianCostShared": 2.531
+  },
+  {
+   "wrong": 0.25,
+   "helpsSeparate": 0,
+   "helpsShared": 0,
+   "medianCostSeparate": 0.387,
+   "medianCostShared": 6.328
+  }
+ ]
+}
