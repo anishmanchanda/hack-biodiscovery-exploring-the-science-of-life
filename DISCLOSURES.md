@@ -21,3 +21,7 @@
 Codex corrected study serialization, replayed the scores, added paired reversal counts, updated the worker and page, and prepared a captioned video using simulated results. The map is a post hoc analysis. The literature comparison is qualitative. There was no student trial.
 
 The app and automated suite remain dependency-free. Local production and preview tools included jsdom, @napi-rs/canvas, FFmpeg and ImageMagick. Playwright and Chrome were attempted for preview. No browser automation library ships in the page.
+
+## Repeated-history follow-up
+
+OpenAI Codex revised the population chart, added a common-reading probability and independent searches for the two switching rates, ran the repeated-history study, refreshed the video, and prepared portable copies. These changes followed review of earlier results. The original studies remain in the archive. No external measurements were available for calibration and no learner trial was conducted. Headless Chrome could not launch in this workspace. Local interaction checks used jsdom, a canvas implementation and a Node worker.

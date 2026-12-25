@@ -1,10 +1,12 @@
 # Hedge Your Bets
 
-**A cell that cannot predict the future can still prepare for it.**
+**What if every cell makes the same mistake?**
 
 When an antibiotic hits a bacterial population, a few slow-growing cells called persisters can survive it (Balaban et al. 2004). Keeping them around costs growth. This page simulates a population in an environment that flips at random between good times and a drug, and asks when that cost is worth paying. Every strategy gets the same score: long-run doublings per day.
 
-[Local demo](http://localhost:8000/) · [Captioned video](docs/demo.mp4) · [Study](docs/STUDY.md) · [Source](src/) · [Disclosures](DISCLOSURES.md)
+[Standalone demo](docs/standalone.html) · [Source ZIP](docs/source.zip) · [Captioned video](docs/demo.mp4) · [Study](docs/STUDY.md) · [Source](src/) · [Disclosures](DISCLOSURES.md)
+
+Download the standalone HTML and open it directly in a modern browser. It embeds the worker, study, notes and captioned video. The source ZIP contains the runnable project. Public hosting is pending.
 
 ## Run locally
 
@@ -19,10 +21,10 @@ Open <http://localhost:8000/>. To choose a port, run `PORT=9934 ./run.sh` and op
 
 ## Try it
 
-1. Follow the striped persister share in **Population over time**. The top score uses the slider setting. It can differ from the tuned gamble.
-2. Select **Compare**, predict which sensor wins, then choose **Try a winner flip**. With rare drug stretches, the separate sensor scores 19.03, gambling 18.53 and the shared sensor 18.00 doublings per day. Tick the shared-error box to change the ranking.
-3. Set wrong readings to zero. The two sensor scores coincide. Select a square in **Study** to inspect the counts in the fixed sample.
-4. For a classroom trial, invite learners to predict each outcome privately before checking it, then explain why sharing an error can change the winner. No answers are stored or transmitted. This build has not been tested with students.
+1. The page opens on the rare-drug example. Sensing starts at 19.03 doublings per day. Gambling scores 18.65. Drag the sharing slider past the crossing near 37.1%, or press **Show the winner flip**. With every reading shared, sensing falls to 18.00. Each cell still misreads 5% of signals.
+2. Set **Wrong readings** to zero. Sharing stops affecting the sensor. Reset, then choose **Illustrative baseline** and zoom to the longest drug stretch. Total log growth and the persister percentage have separate axes.
+3. Change either switching rate to explore your own gamble. The contest always uses the search result. Choose a square in **Study** for the count behind its percentage.
+4. **Predict, then check** gives feedback locally. No answers are collected. No learner trial has taken place.
 
 ## The strategies
 
@@ -36,26 +38,23 @@ Kussell & Leibler (2005) already showed that random switching can beat sensing w
 
 ## What we found
 
-We scored every strategy on 200 random sets of growth rates and environment timings.
+The [exploratory follow-up](results/repeated.json) uses 200 simulated settings. In each, one random history determines both gambling rates independently. The comparison uses mean doublings per day over five other histories shared by all strategies.
 
-| Comparison | Share of sets | Verdict |
-|---|---|---|
-| Gambling beats never persisting | 94% | holds |
-| A good sensor beats gambling, each cell makes its own mistakes | 98% | holds |
-| A good sensor beats gambling, all cells make the same mistake together | 79.5% | uncertain |
-| Gambling beats a poor sensor, separate or shared mistakes | 100% | holds |
-| The best switching rate is within three times, either way, of how often good times end | 62.5% | uncertain |
+| Comparison | Share of settings | Verdict |
+|---|---:|---|
+| Gambling beats never persisting | 97.5% | holds |
+| Good sensor beats gambling with separate mistakes | 98.5% | holds |
+| Good sensor beats gambling with shared mistakes | 76.5% | uncertain |
+| Gambling beats the poor sensor, either error model | 100% | holds |
+| Hide rate within a factor of three of how often good times end | 84.5% | uncertain |
 
-- **Mistakes are cheap if cells make them separately, and costly if they share them.** Misreading 5% of the time costs the good sensor a median of 0.068 doublings per day with separate mistakes and 1.266 with shared ones ([results/mistakes.json](results/mistakes.json)). When cells err separately, the ones that read correctly quickly outgrow the few that don't. With a shared error, everyone follows the same bad reading until the next decision.
-- **The winner changes.** At 5% error the separate sensor beat gambling and the shared sensor lost to it in 37 of 200 paired settings. At 10% error this happened in 144. The [exploratory map](results/flips.json) counts these reversals directly. It compares sensing with gambling only.
-- **Gambling usually beats never persisting.** Their median scores were 12.5 and 6.3 doublings per day, respectively.
-- **The poor sensor lost to gambling in every draw.** Random switching did better without knowing the current environment, though its rate had been tuned to that kind of environment and the sensor's settings had not.
+At 5% error, sensing went from beating gambling to losing against it in **44 of 200** settings. Among those reversals the median crossing was **71.5% shared readings**. At 10% error the winner switched in 149 settings. These comparisons exclude Always Normal. The opening example has longer good times than the study range and demonstrates the effect in one history.
 
-A comparison "holds" at 90% of sets or more. These are results about a simple model, not measurements of real bacteria. The rules, ranges and history are in [docs/STUDY.md](docs/STUDY.md), and the simulated settings are in [results/study.json](results/study.json).
+Relative to error-free sensing at the same delay and cost, the median loss at 5% error was 0.069 doublings per day for separate mistakes and 1.243 for shared ones. A comparison “holds” at 90% or more. This descriptive rule has no statistical significance interpretation. See [study notes](docs/STUDY.md) for spreads, earlier analyses and limitations.
 
 ## How it is calculated
 
-`src/model.js` tracks the share of Normal and Persister cells. Within one environment, growth and switching form a pair of linear equations with an exact solution, so there is no time-step error. Scores convert total log growth divided by scored hours into doublings per day. The live curve uses a separate random history for tuning. The page and study both use a 0.02 per hour default sensor cost, 0.5 hour delay and 5% error. The page fixes the wake-to-hide ratio at five, while the study varies it.
+The page tracks total log growth and cell fractions. Each constant environment has a closed-form solution. The plot samples that solution for display. Scores convert log growth per hour into doublings per day. Each time cells read the environment, a random choice determines whether everybody shares one reading or cells read independently. This gives a simple way to vary correlation without changing the error probability.
 
 ## Checks
 
@@ -66,10 +65,12 @@ node bench/check.mjs
 node bench/study.mjs
 node bench/mistakes.mjs
 node bench/flips.mjs
+node bench/repeated.mjs
+python3 -B bench/package.py
 ./test.sh
 ```
 
-On systems that restrict access to parent directories, first run `export NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`. The test script sets these options automatically. The archived first run remains unchanged.
+On systems that restrict access to parent directories, first run `export NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main"`. The test script sets these options automatically. The archived first run remains unchanged. The packaging command regenerates both portable downloads. Generated downloads are excluded from the source ZIP to avoid recursion.
 
 | Pass mark | Result |
 |---|---|
@@ -87,9 +88,7 @@ On systems that restrict access to parent directories, first run `export NODE_OP
 - **What happens in small or crowded populations.** The model tracks shares of an endless population, so it cannot die out or run out of food.
 - **Anything about treatment.** This is not advice about antibiotics.
 
-In the study, persisters wake 1 to 10 times faster than Normal cells hide, and only that pair of rates is tuned together. Tuning each one separately could make gambling score higher.
-
-The study reports the upper middle observation as its median. All rates and results are simulated. The observed persistence described by Balaban et al. [1] motivates a qualitative comparison with the shape of the simulated population decline. No measured rates were fitted.
+Balaban et al. [1] motivate the qualitative check on the shape of the decline. No verified measurements are bundled for calibrating growth, decline or switching. The model cannot establish that these rankings hold at measured rates. Only gambling is tuned, and the search can hit its bounds.
 
 ## Sources
 

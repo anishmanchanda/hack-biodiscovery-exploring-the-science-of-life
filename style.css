@@ -9,15 +9,15 @@ nav{height:72px}
 b{font: bold 23px Georgia;letter-spacing:-1px;gap:8px}
 svg,small,output,#score,#progress{color:var(--green)}
 button,select{background:white;border:1px solid #cbd6ce;border-radius:8px;padding:10px 14px;color:inherit;font:500 14px system-ui;cursor:pointer}
-button{background:transparent}button span{white-space:pre}button svg{margin-right:8px}
+button{background:transparent}button span{white-space:pre;margin-left:4px}button svg{margin-right:8px}
 button:hover,select:hover{background:#e6f2eb}
-.hero{position:relative;padding:44px 0 39px}
+.hero{position:relative;padding:36px 0 22px}
 #art{position:absolute;right:0;top:0;width:40%;height:100%;z-index:-1}
 small{font:bold 12px system-ui;letter-spacing:1.65px;text-transform:uppercase}
 .hero small:before{content:'';display:inline-block;vertical-align:middle;width:31px;border-top:2px solid;margin-right:11px}
 h1,h2,.hero p,#score{font:normal 32px/1.1 Georgia,serif;margin:0;letter-spacing:-1px}
-h1{font-size:clamp(48px,6.4vw,84px);letter-spacing:-.055em;margin:9px 0 12px}
-.hero p{font-size:clamp(18px,1.75vw,23px);letter-spacing:-.3px;line-height:1.4;color:#48605a}
+h1{font-size:clamp(42px,5.1vw,68px);letter-spacing:-.055em;margin:9px 0 12px}
+.hero p{max-width:60%;font:17px/1.5 system-ui;letter-spacing:-.3px;line-height:1.4;color:#48605a}
 section{padding:34px 0}
 .panel{background:white;display:grid;grid-template-columns:1fr 27%;padding:0;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #19352c05}
 .plot,aside{padding:28px 30px;min-width:0}
@@ -47,7 +47,6 @@ input{display:block;width:100%;margin:17px 0 7px;accent-color:var(--green);curso
 summary{cursor:pointer;color:var(--green)}
 .note,p,#study{color:#47605b;max-width:78ch}
 .note{font-size:14px}
-#bars div{position:relative;height:16px;background:#dedfd6;margin:5px 0 15px}
 i{position:absolute}
 @media(max-width:950px){
 .panel{grid-template-columns:1fr 240px}.plot,aside{padding:20px}#art{width:33%}.row{flex-wrap:wrap;gap:15px}.grid{gap:20px}h2{font-size:27px}
@@ -72,7 +71,6 @@ i{position:absolute}
 @media(max-width:700px){#study .range{grid-template-columns:1fr;gap:5px}}
 #study small{text-transform:none;letter-spacing:normal;font-size:.88rem;display:block;font-weight:400}
 #shared{display:inline;width:auto;margin:0 .5rem 0 0}
-#sensor + p label{display:inline;font-weight:400}
 
 a{color:#076a60;text-underline-offset:3px}
 .links,.finding,#answers,.toggle{display:flex;align-items:center;gap:20px}
@@ -90,16 +88,9 @@ a{color:#076a60;text-underline-offset:3px}
 #answers{gap:8px;flex-wrap:wrap;margin-top:10px}
 #answers button{padding:7px 12px}
 #feedback:not(:empty){display:block;margin-top:10px}
-#pair{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:10px 0}
-#pair div{border-radius:12px;border:1px solid var(--line);padding:18px 24px;background:white}
-#pair:not(.together) div:first-child,#pair.together div:last-child{background:#e4f2eb;border-color:var(--green)}
-#pair strong{display:block;font:48px Georgia,serif;letter-spacing:-2px;color:var(--green);margin:5px 0}
-#pair span:first-child{font-weight:600}
-#pair span:last-child{font-size:14px}
 #difference,#bin{color:var(--ink);font-weight:600}
 .toggle{gap:4px;cursor:pointer;margin:18px 0}
 #shared{width:18px;height:18px;flex-shrink:0}
-#bars div{border-radius:4px;overflow:hidden}
 #map h2{margin-top:8px}
 #heat{display:grid;grid-template-columns:1.28fr repeat(5,1fr);gap:5px;text-align:center;align-items:center;max-width:900px;font-variant-numeric:tabular-nums;margin:24px 0}
 #heat span{font-weight:600;font-size:14px;padding:7px 0}
@@ -116,8 +107,6 @@ a{color:#076a60;text-underline-offset:3px}
 nav b{font-size:19px}nav button{padding:8px}
 .finding{display:grid;gap:3px;padding:14px 16px}
 #losses span{margin-bottom:4px}
-#pair{gap:8px}#pair div{padding:12px}#pair strong{font-size:36px}
-#pair span{display:block;font-size:14px}
 #heat{gap:3px}
 #heat span,#heat button{font-size:clamp(10px,2.85vw,14px);letter-spacing:-.25px}
 #question{display:block;margin:5px 0}
@@ -125,3 +114,64 @@ nav b{font-size:19px}nav button{padding:8px}
 #study .claim{grid-template-columns:1fr;gap:2px;margin-bottom:14px}
 }
 @media(max-width:390px){.links{display:none}}
+#compare{padding-top:4px}
+#progress{min-width:0}
+.experiment{display:grid;grid-template-columns:1fr 1.1fr;border-radius:18px;overflow:hidden;background:white;border:1px solid var(--line);margin-top:16px}
+.experiment>div{min-width:0;padding:30px 34px}
+#level{font-size:21px;font-weight:600;line-height:1.4}
+#explain{max-width:46ch}
+.rail{position:relative;margin:24px 8px 2px}
+#correlation{width:calc(100% + 16px);margin:0 -8px;height:26px}
+#marker{position:absolute;border-left:2px solid #a15e17;height:23px;top:2px;pointer-events:none}
+.ends{font-size:13px;color:#43635c;font-weight:550}
+#difference{font-weight:550;margin-bottom:14px;min-height:3em}
+#flip{padding:12px 18px}
+.outcome{background:#103c36;color:#fff}
+.outcome small{color:#c1dfd3}
+#bars{display:flex;justify-content:space-between;margin:16px 0 6px;font-size:14px;font-weight:550;gap:6px}
+#bars strong{float:none;display:block;font:40px/1.2 Georgia;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.sense{color:#7ce5c2}
+.gamble{color:#ffd086}
+.normal{color:#d1dcd9}
+.axis{color:#d2e7dd;text-align:center;font-size:12px;margin-top:-9px}
+.sense:before,.gamble:before{content:'';display:inline-block;width:18px;border-top:3px solid;vertical-align:4px;margin-right:7px}
+.gamble:before{border-top-style:dashed}
+#cross{height:154px;margin:10px 0}
+#winner{text-align:center;font-size:15px;font-weight:550;margin-top:13px}
+#compare .note{max-width:none;margin:16px 0}
+#compare details{margin-bottom:20px}
+#history{height:390px}
+#zoom{display:inline;width:18px;height:18px;margin:0 5px 0 0}
+#population .row{margin-bottom:12px}
+.env{margin-top:0}
+#settings{grid-template-columns:repeat(4,1fr)}
+#study{max-width:94ch}
+#map .finding{max-width:850px}
+@media(max-width:960px){
+.experiment>div{padding:23px}
+#bars strong{font-size:32px}
+#settings{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+.experiment{grid-template-columns:1fr}
+.experiment>div{padding:20px 18px}
+.hero p{max-width:none;font-size:15px}
+h1{font-size:clamp(28px,8.2vw,47px)}
+.hero small{font-size:10px;letter-spacing:1px}
+.hero small:before{width:18px;margin-right:6px}
+.hero{padding:24px 0 16px}
+#settings{grid-template-columns:1fr}
+#explain,.toggle,#difference{font-size:14px;margin:10px 0}
+#compare h2{font-size:25px}
+#bars{font-size:12px}
+#bars strong{font-size:clamp(21px,6vw,34px)}
+#level{font-size:16px}
+#progress{font-size:12px}
+#compare>.row{gap:0}
+#progress:empty{display:none}
+.rail{margin-top:10px}
+#flip{width:100%;justify-content:center}
+#cross{height:139px}
+#population .row{gap:2px}
+#history{height:350px}
+}

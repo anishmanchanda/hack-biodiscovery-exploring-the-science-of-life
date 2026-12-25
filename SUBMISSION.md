@@ -7,7 +7,7 @@ Hedge Your Bets
 A cell that cannot predict the future can still prepare for it. Simulate bacteria facing a drug at random, and see when it pays to gamble, when to sense, and why it matters whether cells make mistakes alone or together.
 
 ## Local materials
-[Interactive demo](http://localhost:8000/) · [Source and setup](README.md) · [Captioned video](docs/demo.mp4)
+[Download the interactive HTML](docs/standalone.html) · [Source ZIP](docs/source.zip) · [Setup](README.md) · [Captioned video](docs/demo.mp4)
 
 These links are for local review. Public hosting and submission are pending.
 
@@ -19,27 +19,16 @@ These links are for local review. Public hosting and submission are pending.
 
 **Method.** The model follows Normal and Persister cells through an environment that flips at random between good times and a drug. Each stretch has an exact solution, so there is no time-step error. Every strategy is scored in long-run doublings per day. In 30 repeating environments, the largest gap from a separately calculated eigenvalue was 3.49 × 10⁻⁹ doublings per day. The optimal switching rate tracked changes more closely for slow environments. The ratio was only 0.40 at 4 hours per environment.
 
-**Findings.** We scored every strategy on 200 random sets of growth rates and environment timings.
+**Sharing a mistake.** Each reading is common to all cells with probability set by the slider. Otherwise each cell reads independently. This keeps the individual error rate fixed. In the opening scenario at 5% error, gambling overtakes sensing at about 37.1% shared readings. This example is a single simulated history.
 
-| Comparison | Share of sets | Verdict |
-|---|---|---|
-| Gambling beats never persisting | 94% | holds |
-| A good sensor beats gambling, each cell makes its own mistakes | 98% | holds |
-| A good sensor beats gambling, all cells make the same mistake together | 79.5% | uncertain |
-| Gambling beats a poor sensor, separate or shared mistakes | 100% | holds |
-| The best switching rate is within three times, either way, of how often good times end | 62.5% | uncertain |
+**Findings.** We searched separately over both switching rates on one training history for each of 200 simulated settings. We then averaged each strategy’s score over five new histories per setting. Sensing beat gambling in 98.5% of settings with separate mistakes and 76.5% with shared mistakes. The second comparison fell below our 90% threshold.
 
-- **Mistakes are cheap if cells make them separately, and costly if they share them.** Misreading 5% of the time costs the good sensor a median of 0.068 doublings per day with separate mistakes and 1.266 with shared ones ([results/mistakes.json](results/mistakes.json)). When cells err separately, the ones that read correctly quickly outgrow the few that don't. With a shared error, everyone follows the same bad reading until the next decision.
-- **The winner changes.** At 5% error the separate sensor beat gambling and the shared sensor lost to it in 37 of 200 paired settings. At 10% error this happened in 144. The [exploratory map](results/flips.json) counts these reversals directly. It compares sensing with gambling only.
-- **Gambling usually beats never persisting.** Their median scores were 12.5 and 6.3 doublings per day, respectively.
-- **The poor sensor lost to gambling in every draw.** Random switching did better without knowing the current environment, though its rate had been tuned to that kind of environment and the sensor's settings had not.
+The winner between sensing and gambling changed in 44 settings at 5% error. In that subset, the median crossing was 71.5% shared readings. Sharing increased the median loss against error-free sensing from 0.069 to 1.243 doublings per day. The typical range across five histories was 0.72 for separate mistakes and 0.78 for shared mistakes.
 
-**Limits.** The default rates are illustrative, not measured. Nothing evolves, the population is endless, and this is not advice about antibiotics. We reran the study after seeing that our first version assumed all cells err together. Both sets of results are in the repository.
+**Limits.** These are illustrative rates. We have no measured calibration or evidence of learner outcomes. Nothing evolves, the population is effectively infinite, and the simulation offers no treatment guidance. Only gambling is tuned. The comparison is exploratory. We inspected earlier runs before adding separate errors, independent rate tuning and repeated histories. The archive preserves those earlier results.
 
 ## Supporting materials
-[Model](src/model.js) · [Tests](test/) · [Results](results/) · [Study rules and history](docs/STUDY.md)
-
-The study reports the upper middle observation as its median. All rates and results are simulated. The observed persistence described by Balaban et al. [1] motivates a qualitative comparison with the shape of the simulated population decline. No measured rates were fitted.
+[Model](src/model.js) · [Tests](test/) · [Results](results/repeated.json) · [Study rules and history](docs/STUDY.md)
 
 ## Sources
 1. Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S (2004). Bacterial persistence as a phenotypic switch. Science 305:1622-1625. doi:10.1126/science.1099390
@@ -53,4 +42,4 @@ Claude (Anthropic) and OpenAI Codex wrote the code, tests and text. The page its
 
 ## Video guide
 
-The [70-second silent walkthrough](docs/demo.mp4) uses the simulator’s own charts and rendered captions. It introduces the three strategies, follows the population through random changes, shows the search curve, compares both error models, then shows the reversal map and paired median losses. The rates are illustrative. No student outcomes are claimed.
+The [70-second silent walkthrough](docs/demo.mp4) uses the simulator’s own charts and rendered captions. It introduces the three strategies, follows the population through random changes, shows the search curve, compares both error models, then shows the reversal map and median losses. The rates are illustrative. No student outcomes are claimed.

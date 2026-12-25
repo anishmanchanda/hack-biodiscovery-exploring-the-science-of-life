@@ -8,73 +8,93 @@
 <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<header><nav><b><svg width="28" height="32" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 2C4 20 24 12 24 30M24 2C24 20 4 12 4 30M6 6H22M9 10H19M6 26H22M9 22H19"/></svg>Hedge Your Bets</b><div class="links"><a href="#compare">Compare</a><a href="#map">Study</a><a href="docs/demo.mp4">▷ Watch demo</a></div><button id="reset"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20"><path d="M3 3v6h6M3 9a7 7 0 1 1 1 5"/></svg>Reset<span> experiment</span></button></nav></header>
+<header><nav><b><svg width="28" height="32" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 2C4 20 24 12 24 30M24 2C24 20 4 12 4 30M6 6H22M9 10H19M6 26H22M9 22H19"/></svg>Hedge Your Bets</b><div class="links"><a href="#population">Population</a><a href="#map">Study</a><a href="#about">Sources</a></div><button id="reset"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20"><path d="M3 3v6h6M3 9a7 7 0 1 1 1 5"/></svg>Reset<span> experiment</span></button></nav></header>
 <main>
-<div class="hero"><canvas id="art" aria-hidden="true"></canvas><small>Evolutionary biology · Simulation</small><h1>Hedge Your Bets</h1><p>A cell that cannot predict the future can still prepare for it.</p></div>
-<a class="finding" href="#compare">
-  <span>Study · What does <strong id="study-error">sensor</strong> error cost?</span>
-  <span id="losses">Loading study…</span>
-  <span>Compare sensors ↓</span>
-</a>
-<section class="panel">
-<div class="plot">
-<div class="row"><h2>Population over time</h2><div class="legend"><span>Normal</span><span>Persister</span></div></div>
-<div class="env"><span>Good times</span><span>Drug</span></div>
-<canvas id="history" role="img" aria-label="Population in doublings over 400 hours"></canvas>
+<div class="hero">
+<canvas id="art" aria-hidden="true"></canvas>
+<small>Evolutionary biology · Interactive simulation</small>
+<h1>What if every cell makes<br> the same mistake?</h1>
+<p>When a drug appears, some bacteria survive in a slow-growing state. Some switch at random. Others sense danger. See how one wrong signal can change which strategy wins.</p>
 </div>
-<aside>
-<small>Gamble · Long-run growth</small>
-<div id="score" aria-live="polite">…</div>doublings per day
-<hr>
-<h3>Population at 400 h</h3>
-<div id="mix"></div>
-<div class="legend"><span>Normal <strong id="normal"></strong></span><span>Persister <strong id="persist"></strong></span></div>
-</aside>
-</section>
-<section>
-<div class="row"><h2>Experiment settings</h2><label class="preset">Preset<select id="preset"><option>Illustrative baseline</option><option>Drug comes often</option><option>Rare drug · winner flips</option><option>No drug at all</option></select></label></div>
-<div id="settings" class="grid"></div>
-<details><summary>Growth rates per hour</summary><div class="grid" id="growth"></div></details>
-<p class="note">These are simulated populations with illustrative rates. The switching rate sets how often Normal cells become Persisters. Persisters switch back five times as fast. The chart splits total doublings by each type’s share.</p>
-</section>
-<section><div class="row"><h2>Finding the best rate</h2><span id="progress" role="status"></span></div>
-<p class="note">The curve tests switching rates on one random history. All strategies then face a second history for scoring. The dot marks the best tested rate on the first history.</p>
-<canvas id="curve" height="290" role="img" aria-label="Growth in doublings per day against switching rate"></canvas><p id="best"></p></section>
+
 <section id="compare">
-<div class="row"><h2>Does it matter who gets it wrong?</h2><button class="primary" id="flip">Try a winner flip ↗</button></div>
-<p>Cells can sense their surroundings after a delay. Each cell can misread the signal independently, or the whole population can get the same bad signal.</p>
+<div class="row"><label class="preset">Scenario<select id="preset"><option>Illustrative baseline</option><option>Drug comes often</option><option selected>Rare drug · winner flips</option><option>No drug at all</option></select></label><span id="progress" role="status"></span></div>
+<div class="experiment">
+<div class="controls">
+  <div class="row"><h2>Share the mistakes</h2><output id="level" for="correlation">0%</output></div>
+  <p id="explain"></p>
+  <div class="rail">
+    <input aria-label="Error correlation" type="range" id="correlation" min="0" max="100" value="0" step="0.1">
+    <span id="marker" hidden></span>
+  </div>
+  <div class="row ends"><span>Separate</span><span>Fully shared</span></div>
+  <label class="toggle"><input type="checkbox" id="shared"> All cells make the same mistake together</label>
+  <div id="difference"></div>
+  <button id="flip" class="primary">Show the winner flip →</button>
+</div>
+<div class="outcome">
+  <small>Live scores · Doublings per day</small>
+  <div id="bars"></div>
+  <canvas id="cross" role="img" aria-label="Sensing and gambling scores as errors become more shared"></canvas>
+  <div class="axis">Share of readings in common</div>
+  <div id="winner" role="status"></div>
+</div>
+</div>
+<p class="note">At each reading, the slider sets the chance that all cells get one common signal. Otherwise each reads alone. A shared error leaves no correct readers to keep growing. The rates are illustrative. <a href="#about">Model limits</a></p>
+<details open><summary>Sensor settings</summary><div class="grid" id="sensor"></div></details>
 <div class="predict">
   <strong>Predict, then check</strong>
   <span id="question"></span>
   <div id="answers"></div>
   <span id="feedback" role="status"></span>
 </div>
-<div class="grid" id="sensor"></div>
-<small>Test history · Doublings per day</small>
-<div id="pair" aria-live="polite">
-  <div><span>Separate mistakes</span><strong id="separate"></strong><span id="separate-result"></span></div>
-  <div><span>Shared mistakes</span><strong id="together"></strong><span id="shared-result"></span></div>
-</div>
-<p id="difference"></p>
-<label class="toggle"><input type="checkbox" id="shared"> All cells make the same mistake together</label>
-<div id="bars"></div><p id="winner"></p>
-<p class="note">With separate mistakes, cells that read correctly can outgrow the others. For a shared reading, the score averages log growth over the chances of a correct and an incorrect signal. Only gambling’s rate is tuned. The sensor starts with the study’s good settings.</p>
 </section>
-<section id="map"><small>Exploratory analysis · Simulated data</small>
+
+<section id="population">
+<div class="row"><h2>Population over time</h2><label class="toggle"><input type="checkbox" id="zoom"> Zoom to longest drug stretch</label></div>
+<div class="panel">
+<div class="plot">
+<div class="env"><span>Good times</span><span>Drug</span></div>
+<canvas id="history" role="img" aria-label="Total growth and persister percentage over time"></canvas>
+</div>
+<aside>
+<small>Your gamble · Long-run growth</small>
+<div id="score" aria-live="polite">…</div>doublings per day
+<hr>
+<h3 id="mix-time"></h3>
+<div id="mix"></div>
+<div class="legend"><span>Normal <strong id="normal"></strong></span><span>Persister <strong id="persist"></strong></span></div>
+</aside>
+</div>
+<p class="note">The green line tracks total growth since the start. The lower plot shows the fraction in the slow-growing state. Zoom in to see whether the decline slows down as persisters take over.</p>
+<h3>Environment and switching rates</h3>
+<div id="settings" class="grid"></div>
+<details><summary>Growth rates per hour</summary><div class="grid" id="growth"></div></details>
+<p class="note">The durations are averages. Hide and wake change your population plot and score. The contest above uses its own search for both rates.</p>
+</section>
+<section><h2>Finding the best rates</h2>
+<p class="note">We search combinations of hide and wake rates on one random history. This curve varies hiding with waking fixed at the best combination found. The dot marks that combination. We score all three strategies on a different history.</p>
+<canvas id="curve" height="290" role="img" aria-label="Growth in doublings per day against hiding rate"></canvas><p id="best"></p></section>
+<section id="map"><small>Exploratory study · Simulated data</small>
 <h2>Where does the winner flip?</h2>
+<p id="scope"></p>
+<div class="finding">
+  <span>What does <strong id="study-error">sensor</strong> error cost?</span>
+  <span id="losses">Loading study…</span>
+</div>
 <p>Each square shows how often sensing beats gambling with separate mistakes and loses to it with shared mistakes. Choose a square to see the count.</p>
 <div id="heat"></div><p id="bin" role="status"></p><p id="pattern"></p>
-<p class="note">Rows group study settings by average hours of good times. Columns change only the error rate. The other rates vary between settings, so this comparison cannot isolate a timing effect. The map and study stay fixed when you move the sliders.</p>
-<a href="results/flips.json">Map data</a> · <a href="results/mistakes.json">Sensor costs</a> · <a href="docs/STUDY.md">Study method</a>
+<p class="note">Rows group settings by average hours of good times. Columns change only the error rate. Other rates vary between settings, so the map cannot isolate a timing effect. The study stays fixed when you move the sliders.</p>
+<a href="results/repeated.json">Scores for every history</a> · <a href="docs/STUDY.md">Study method and earlier results</a>
 </section>
-<section><h2>How sure is this?</h2><div id="study"></div></section>
+<section><h2>How much do the scores vary?</h2><div id="study"></div></section>
 <section id="about">
 <h2>How it works</h2>
 <p>When an antibiotic hits bacteria, a few slow-growing cells called persisters can survive. They are not resistant mutants, just cells that were already in a different state <a href="#r1">[1]</a>. Here the environment flips at random between good times and a drug. Normal cells grow fast but die under the drug. Persisters barely grow, but survive it.</p>
-<p><strong>Compare with observation.</strong> Balaban and colleagues observed a persistent minority as the bulk population declined <a href="#r1">[1]</a>. Reset to the illustrative baseline and look at the longest dark band in the population plot. The upper edge falls steeply at first, then flattens as the striped share rises. That resemblance is qualitative. We did not fit the curve to experimental data.</p>
-<p>Within each stretch, growth and switching have an exact solution, so there is no time-step error. The score is long-run growth in doublings per day. A strategy that does well on most days can still lose if one bad stretch nearly wipes it out. The study costs at the top compare each sensor with a zero-error reading at the same delay and cost. They use the upper middle loss across the simulated settings.</p>
+<p><strong>Compare with observation.</strong> Balaban and colleagues observed a persistent minority as the bulk population declined <a href="#r1">[1]</a>. Select the illustrative baseline and zoom in on the longest drug stretch. The green line falls steeply at first, then flattens as the persister share rises. That resemblance is qualitative. We did not fit the curve to experimental data.</p>
+<p>Within each stretch, growth and switching have an exact solution, so there is no time-step error. The score is long-run growth in doublings per day. A strategy that does well on most days can still lose if one bad stretch nearly wipes it out. The study compares each sensor with an error-free reading at the same delay and cost. We show the median loss across settings. Only gambling is tuned.</p>
 <p>Mixed populations can outgrow uniform ones when the environment keeps changing <a href="#r3">[3]</a>. When it changes rarely, random switching can even beat sensing, and the best switching rates mimic the environment <a href="#r2">[2]</a>. Yeast built to switch at different speeds showed the same pattern: fast switchers won when conditions changed fast, and slow switchers when they changed rarely <a href="#r4">[4]</a>.</p>
-<p>Both sensors pay the same running cost and have the same delay. If cells err separately, the ones that read correctly quickly outgrow the few that don't. If they err together, the whole population follows the wrong signal until its next decision. Earlier theory found the same direction: information can be worth more when chance acts on each individual separately <a href="#r5">[5]</a>.</p>
+<p>The sharing slider changes how often cells share a reading while keeping delay, cost and each cell’s chance of error fixed. This percentage equals the correlation of two cells’ errors when errors are possible but not certain. Each decision resets the population mix, so the expected log growth is a weighted average of the two endpoint scores. If cells err separately, the ones that read correctly quickly outgrow the few that don't. If they err together, the whole population follows the wrong signal until its next decision. Earlier theory found the same direction: information can be worth more when chance acts on each individual separately <a href="#r5">[5]</a>.</p>
 <h2>What this can't tell you</h2>
 <ul>
 <li><strong>Real rates.</strong> The numbers here are illustrative, chosen to make the trade-off easy to see. They were not measured.</li>
@@ -82,7 +102,7 @@
 <li><strong>What happens in small or crowded populations.</strong> The model tracks shares of an endless population. It cannot die out or run out of food.</li>
 <li><strong>Anything about treatment.</strong> This is not advice about antibiotics.</li>
 </ul>
-<p>Each history lasts 9,000 simulated hours. Scoring skips stretches starting before hour 900 to reduce the influence of the initial population mix.</p>
+<p>The live scores use one test history. Each history lasts 9,000 simulated hours. Scoring skips stretches starting before hour 900 to reduce the influence of the initial population mix.</p>
 <h2>Sources</h2>
 <ol class="sources">
 <li id="r1">Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S (2004). Bacterial persistence as a phenotypic switch. <em>Science</em> 305:1622-1625. <a href="https://doi.org/10.1126/science.1099390">doi:10.1126/science.1099390</a></li>
@@ -91,6 +111,6 @@
 <li id="r4">Acar M, Mettetal JT, van Oudenaarden A (2008). Stochastic switching as a survival strategy in fluctuating environments. <em>Nature Genetics</em> 40:471-475. <a href="https://doi.org/10.1038/ng.110">doi:10.1038/ng.110</a></li>
 <li id="r5">Rivoire O, Leibler S (2011). The value of information for populations in varying environments. <em>Journal of Statistical Physics</em> 142:1124-1166. <a href="https://doi.org/10.1007/s10955-011-0166-2">doi:10.1007/s10955-011-0166-2</a></li>
 </ol>
-<p><a href="docs/demo.mp4">Watch the captioned demo</a> · <a href="DISCLOSURES.md">AI disclosure</a> · <a href="results/study.json">Study data</a></p>
+<p><a href="docs/demo.mp4">Watch the captioned demo</a> · <a href="DISCLOSURES.md">AI disclosure</a> · <a href="results/repeated.json">Study data</a></p>
 </section>
 </main></body></html>

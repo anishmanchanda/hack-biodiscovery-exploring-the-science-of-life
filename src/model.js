@@ -85,3 +85,48 @@ export function sequence(o, rng, hours) {
 export function rng(a) {
   return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32 }
 }
+
+// In this stylized two-state model, each decision is either common to all
+// individuals (probability rho) or independent. At fixed marginal error p,
+// two error indicators have covariance rho*p*(1-p). Every reading resets
+// both shares, so expected log increments mix linearly, even across delays.
+export function compareErrors(separate, shared, gamble, rho) {
+  const span = shared - separate
+  const fraction = (gamble - separate) / span
+  return {
+    score: rho === 1 ? shared : separate + rho * span,
+    crossing: Math.abs(span) > 1e-10 && fraction > 0 && fraction < 1 ? fraction : null
+  }
+}
+
+// Explore both independent coordinates on a log grid, then refine locally.
+// Outputs a training maximum on a finite grid, not a global optimum.
+export function tune(o, seq, burn) {
+  const lower = Math.log(1e-5), upper = Math.log(3)
+  let best = { score: -Infinity }
+  const rate = log => Math.exp(Math.min(upper, Math.max(lower, log)))
+  function grid(x, y, step, radius) {
+    for (let i = -radius; i <= radius; i++) {
+      const hide = rate(x + i * step)
+      for (let j = -radius; j <= radius; j++) {
+        const wake = rate(y + j * step)
+        const score = grow({ ...o, switch: [hide, wake] }, seq, burn)
+        if (score > best.score) best = { hide, wake, score }
+      }
+    }
+  }
+  let step = (upper - lower) / 16
+  grid((upper + lower) / 2, (upper + lower) / 2, step, 8)
+  for (let i = 0; i < 3; i++) {
+    step /= 3
+    grid(Math.log(best.hide), Math.log(best.wake), step, 3)
+  }
+  const slice = Array.from({length:121}, (_,i) => {
+    const hide = 1e-5 * 3e5 ** (i / 120)
+    return [hide, grow({...o, switch:[hide,best.wake]},seq,burn)]
+  })
+  slice.push([best.hide,best.score])
+  slice.sort((a,b)=>a[0]-b[0])
+  const [hide,score] = peak(slice)
+  return { hide, wake:best.wake, score, slice }
+}

@@ -2,6 +2,33 @@
 
 **Question.** The defaults on the page are one guess. If the growth rates and the timing of the environment were different, would the same strategy still win?
 
+## Current exploratory follow-up
+
+The [current scores](../results/repeated.json) reuse the 200 simulated environments and growth settings described below. We inspected earlier results before adding this analysis. The live page starts with a separate rare-drug demonstration outside the sampled timing range. Its slider changes the live comparison only.
+
+**Training.** We drop the earlier constraint tying the two rates together. Both coordinates vary independently from 0.00001 to 3 per hour on a 17 by 17 log grid. Three local refinements try a 7 by 7 grid with a third of the previous spacing. A final slice checks 121 hide rates at the selected wake rate, keeping the best result seen. The search is approximate. In 6 settings the hide rate reaches a bound. In 7 the wake rate reaches a bound. We tune only gambling.
+
+**Testing.** For setting index i starting at zero the training seed is 20261225 + i. The test seeds add j × 1000000, with j from 1 to 5. All strategies see the same test histories. The first reuses the previous evaluation history. Each history lasts 9000 simulated hours, skipping stretches that start before hour 900. We average each strategy’s scores over the five tests before comparing. Each setting contributes one vote. Quantiles interpolate linearly at zero-based rank (n − 1) × f. Spread is the median across settings of each setting’s maximum minus minimum test score.
+
+| Strategy | Median doublings/day | Middle 90% across settings | Spread across histories |
+|---|---:|---:|---:|
+| Good sensor, separate | 14.59 | 5.32 to 26.94 | 0.72 |
+| Good sensor, shared | 13.59 | 3.64 to 25.73 | 0.78 |
+| Gambling | 12.57 | 3.91 to 25.65 | 0.87 |
+| Poor sensor, separate | 9.34 | 0.50 to 23.34 | 1.01 |
+| Poor sensor, shared | 5.94 | −8.67 to 17.99 | 1.25 |
+| Always Normal | 6.36 | −21.49 to 24.87 | 2.27 |
+
+Gambling beats Always Normal in 97.5% of settings and beats either poor sensor in all settings. Good sensing wins against gambling in 98.5% with separate errors and 76.5% with shared errors. The hide rate lies within a factor of three of the rate at which good times end in 84.5%. The 90% decision rule describes this synthetic sample. The ranges are descriptive, not confidence intervals.
+
+**What correlation means.** At each reading, probability ρ selects a common reading. Otherwise cells read independently. With marginal error probability p, the chance two cells both err is ρp + (1 − ρ)p². For 0 < p < 1 the error correlation is ρ. When p is zero or one, the slider still sets how often readings are common, but correlation is undefined.
+
+Each reading resets the entire population mix. Its log growth contribution runs through any delay up to the next decision. Whole stretches shorter than the delay carry forward the last state. Expected log growth therefore equals (1 − ρ)S + ρC, where S and C are the fully separate and common scores. Solving for equality with gambling G gives ρ = (S − G)/(S − C). We count strict interior crossings only. Always Normal does not enter this comparison.
+
+At 5% error, 44 settings reversed, with a median crossing of 71.5% among those 44. The corresponding median losses relative to the same sensor with zero errors were 0.069 and 1.243 doublings per day across all settings. At error rates of 0.1%, 1%, 5%, 10% and 25%, the counts were 0, 3, 44, 149 and 191. The [follow-up script](../bench/repeated.mjs) exports every test score, spread and crossing. The older analyses below use different designs.
+
+## Earlier design
+
 **Draws.** 200 parameter sets, seed 20261225, each value drawn evenly from its range:
 
 | Quantity | Range |
@@ -42,9 +69,9 @@ These comparisons are exploratory. The [first run](../results/study-first-run.js
 | Gambling beats the poor sensor | 100% (holds) |
 | Best rate within three times of how often good times end | 62% (uncertain) |
 
-## Results
+## Earlier single-history results
 
-| Final run | Share of sets |
+| Second run | Share of sets |
 |---|---|
 | Gambling beats never persisting | 94% (holds) |
 | The good sensor beats gambling, separate mistakes | 98% (holds) |
